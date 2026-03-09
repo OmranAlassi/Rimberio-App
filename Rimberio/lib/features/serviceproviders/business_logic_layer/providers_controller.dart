@@ -17,6 +17,12 @@ class ProviderController extends GetxController {
   RxInt selectedTab = 0.obs;
   RxInt currentGalleryIndex = 0.obs;
   var selectedProvider = Rxn<ProviderModel>();
+  // Filter variables
+  RxInt? selectedCategoryId = RxInt(0);
+  RxInt? selectedSubCategoryId = RxInt(0);
+  RxInt? selectedStateId = RxInt(0);
+  RxInt? selectedCityId = RxInt(0);
+  RxString selectedTag = RxString('');
 
   @override
   void onInit() {

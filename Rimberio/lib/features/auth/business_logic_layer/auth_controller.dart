@@ -29,6 +29,7 @@ class AuthController extends GetxController {
   RxBool isChecked = false.obs;
   final AuthService _authService = AuthService();
   RxBool isLoading = false.obs;
+  final RxBool isLoadingCities = false.obs;
   Rx<User?> currentUser = Rx<User?>(null);
   final box = GetStorage();
 

@@ -51,7 +51,6 @@ class OtpController extends GetxController {
   void startTimer() {
     canResend.value = false;
     seconds.value = 60;
-
     timer?.cancel();
 
     timer = Timer.periodic(Duration(seconds: 1), (timer) {

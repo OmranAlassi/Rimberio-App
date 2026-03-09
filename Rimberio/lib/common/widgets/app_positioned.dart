@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 
 class AppPositioned extends StatelessWidget {
-  const AppPositioned({
+  AppPositioned({
     super.key,
     required this.child,
     required this.top,
@@ -10,6 +12,7 @@ class AppPositioned extends StatelessWidget {
   final Widget child;
   final double top;
   final EdgeInsetsGeometry? padding;
+  final AuthController authController = Get.put(AuthController());
   @override
   Widget build(BuildContext context) {
     return Positioned(

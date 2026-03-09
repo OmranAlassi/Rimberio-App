@@ -135,13 +135,13 @@ class ServiceprovidersScreen extends StatelessWidget {
                                       return DropdownMenuItem<String>(
                                         value: item.id.toString(),
                                         child: Text(
-                                          item.id.toString(),
+                                          item.name.toString(),
                                           style: GoogleFonts.poppins(
                                             color: const Color(0xFF222B18),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             height: 0.18,
-                                            letterSpacing: 3,
+                                            // letterSpacing: 3,
                                           ),
                                         ),
                                       );
@@ -165,7 +165,7 @@ class ServiceprovidersScreen extends StatelessWidget {
                                       ),
                                       child: SvgPicture.asset(AppIcon.category),
                                     ),
-                                    hintText: 'None'.tr(),
+                                    hintText: 'Category'.tr(),
                                     borderRadius: BorderRadius.circular(4),
                                     height:
                                         MediaQuery.of(context).size.height *
@@ -182,58 +182,93 @@ class ServiceprovidersScreen extends StatelessWidget {
                                   ),
                                 ),
 
-                                Obx(
-                                  () => AppDropdownbuttonfiled(
-                                    items: categoryController.subCategories.map(
-                                      (item) {
-                                        return DropdownMenuItem<String>(
-                                          value: item.id.toString(),
-                                          child: Text(
-                                            item.id.toString(),
-                                            style: GoogleFonts.poppins(
-                                              color: const Color(0xFF222B18),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              height: 0.18,
-                                              letterSpacing: 3,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ).toList(),
-                                    icon: Padding(
-                                      padding: EdgeInsetsGeometry.symmetric(
-                                        horizontal: 8,
+                                Obx(() {
+                                  final loading = categoryController
+                                      .isLoadingSubCategories
+                                      .value;
+
+                                  return AbsorbPointer(
+                                    absorbing: loading,
+                                    child: AppDropdownbuttonfiled(
+                                      key: ValueKey(
+                                        'subcat_$loading${categoryController.subCategories.length}',
                                       ),
-                                      child: Icon(
-                                        Icons.keyboard_arrow_down,
-                                        color: AppColor.secondaryColor_400,
-                                      ),
-                                    ),
-                                    validator: authController
-                                        .requiredFieldValidator(
-                                          'Please select a Sub..',
+
+                                      items: loading
+                                          ? <DropdownMenuItem<String>>[]
+                                          : categoryController.subCategories
+                                                .map((item) {
+                                                  return DropdownMenuItem<
+                                                    String
+                                                  >(
+                                                    value: item.id.toString(),
+                                                    child: Text(
+                                                      item.name.toString(),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                            color: const Color(
+                                                              0xFF222B18,
+                                                            ),
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            height: 0.18,
+                                                          ),
+                                                    ),
+                                                  );
+                                                })
+                                                .toList(),
+
+                                      icon: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
                                         ),
-                                    prefixIcon: Padding(
-                                      padding:
-                                          const EdgeInsetsGeometry.symmetric(
-                                            vertical: 11,
+                                        child: loading
+                                            ? const SizedBox(
+                                                height: 20,
+                                                width: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Color(0xFFE86500),
+                                                    ),
+                                              )
+                                            : Icon(
+                                                Icons.keyboard_arrow_down,
+                                                color:
+                                                    AppColor.secondaryColor_400,
+                                              ),
+                                      ),
+
+                                      validator: authController
+                                          .requiredFieldValidator(
+                                            'Please select a Sub..',
                                           ),
-                                      child: SvgPicture.asset(AppIcon.category),
+                                      prefixIcon: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 11,
+                                        ),
+                                        child: SvgPicture.asset(
+                                          AppIcon.category,
+                                        ),
+                                      ),
+                                      hintText: 'Sub Category'.tr(),
+                                      borderRadius: BorderRadius.circular(4),
+                                      height:
+                                          MediaQuery.of(context).size.height *
+                                          0.052,
+                                      width:
+                                          MediaQuery.of(context).size.width *
+                                          0.44,
+
+                                      onTap: () {},
+                                      onChanged: (value) {
+                                        selectedSubCategory = int.parse(value!);
+                                        // categoryController.loadSubCategories(selectedSubCategory);
+                                      },
                                     ),
-                                    hintText: 'None'.tr(),
-                                    borderRadius: BorderRadius.circular(4),
-                                    height:
-                                        MediaQuery.of(context).size.height *
-                                        0.052,
-                                    width:
-                                        MediaQuery.of(context).size.width *
-                                        0.44,
-                                    onChanged: (value) {
-                                      selectedSubCategory = int.parse(value!);
-                                    },
-                                  ),
-                                ),
+                                  );
+                                }),
                               ],
                             ),
                             widget4: SizedBox(height: 9),

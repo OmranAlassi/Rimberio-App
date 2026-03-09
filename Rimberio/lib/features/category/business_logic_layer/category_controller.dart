@@ -17,7 +17,7 @@ class CategoryController extends GetxController {
   RxBool isLoading = false.obs;
   RxList<CategoryModel> categories = <CategoryModel>[].obs;
   RxInt selectedCategory = 0.obs;
-
+  RxBool isLoadingSubCategories = false.obs;
   RxBool isLoadingSub = false.obs;
   RxList<SubCategoryModel> subCategories = <SubCategoryModel>[].obs;
   RxInt selectedSubCategoryIndex = 0.obs;

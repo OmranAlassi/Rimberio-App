@@ -12,7 +12,6 @@ class AppPhoneInputBox extends StatelessWidget {
     required this.validator,
     required this.textInputAction,
   });
-
   final TextInputAction textInputAction;
   final TextEditingController controller;
   final String? Function(String?) validator;

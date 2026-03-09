@@ -205,13 +205,13 @@ class ProviderScreen extends StatelessWidget {
                               return DropdownMenuItem<String>(
                                 value: item.id.toString(),
                                 child: Text(
-                                  item.id.toString(),
+                                  item.name.toString(),
                                   style: GoogleFonts.poppins(
                                     color: const Color(0xFF222B18),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                     height: 0.18,
-                                    letterSpacing: 3,
+                                    // letterSpacing: 3,
                                   ),
                                 ),
                               );
@@ -232,7 +232,7 @@ class ProviderScreen extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               child: SvgPicture.asset(AppIcon.category),
                             ),
-                            hintText: 'None'.tr(),
+                            hintText: 'Category'.tr(),
                             borderRadius: BorderRadius.circular(4),
                             height: MediaQuery.of(context).size.height * 0.052,
                             width: MediaQuery.of(context).size.width * 0.44,
@@ -245,50 +245,78 @@ class ProviderScreen extends StatelessWidget {
                           ),
                         ),
 
-                        Obx(
-                          () => AppDropdownbuttonfiled(
-                            items: categoryController.subCategories.map((item) {
-                              return DropdownMenuItem<String>(
-                                value: item.id.toString(),
-                                child: Text(
-                                  item.id.toString(),
-                                  style: GoogleFonts.poppins(
-                                    color: const Color(0xFF222B18),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    height: 0.18,
-                                    letterSpacing: 3,
-                                  ),
+                        Obx(() {
+                          final loading =
+                              categoryController.isLoadingSubCategories.value;
+                          return AbsorbPointer(
+                            absorbing: loading,
+                            child: AppDropdownbuttonfiled(
+                              key: ValueKey(
+                                'subcat_$loading${categoryController.subCategories.length}',
+                              ),
+
+                              items: loading
+                                  ? <DropdownMenuItem<String>>[]
+                                  : categoryController.subCategories.map((
+                                      item,
+                                    ) {
+                                      return DropdownMenuItem<String>(
+                                        value: item.id.toString(),
+                                        child: Text(
+                                          item.name.toString(),
+                                          style: GoogleFonts.poppins(
+                                            color: const Color(0xFF222B18),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            height: 0.18,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+
+                              icon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
                                 ),
-                              );
-                            }).toList(),
-                            icon: Padding(
-                              padding: EdgeInsetsGeometry.symmetric(
-                                horizontal: 8,
+                                child: loading
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFFE86500),
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: AppColor.secondaryColor_400,
+                                      ),
                               ),
-                              child: Icon(
-                                Icons.keyboard_arrow_down,
-                                color: AppColor.secondaryColor_400,
+
+                              validator: authController.requiredFieldValidator(
+                                'Please select a Sub..',
                               ),
-                            ),
-                            validator: authController.requiredFieldValidator(
-                              'Please select a Sub..',
-                            ),
-                            prefixIcon: Padding(
-                              padding: const EdgeInsetsGeometry.symmetric(
-                                vertical: 11,
+                              prefixIcon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                                child: SvgPicture.asset(AppIcon.category),
                               ),
-                              child: SvgPicture.asset(AppIcon.category),
+                              hintText: 'Sub Category'.tr(),
+                              borderRadius: BorderRadius.circular(4),
+                              height:
+                                  MediaQuery.of(context).size.height * 0.052,
+                              width: MediaQuery.of(context).size.width * 0.44,
+
+                              onTap: () {},
+
+                              onChanged: (value) {
+                                selectedSubCategory = int.parse(value!);
+                                // categoryController.loadSubCategories(selectedSubCategory);
+                              },
                             ),
-                            hintText: 'None'.tr(),
-                            borderRadius: BorderRadius.circular(4),
-                            height: MediaQuery.of(context).size.height * 0.052,
-                            width: MediaQuery.of(context).size.width * 0.44,
-                            onChanged: (value) {
-                              selectedSubCategory = int.parse(value!);
-                            },
-                          ),
-                        ),
+                          );
+                        }),
                       ],
                     ),
                     AppPhoneInputBox(
@@ -343,49 +371,74 @@ class ProviderScreen extends StatelessWidget {
                           ),
                         ),
                         Obx(() {
-                          return AppDropdownbuttonfiled(
-                            items: authController.cities.map((item) {
-                              return DropdownMenuItem<String>(
-                                value: item.cityId.toString(),
-                                child: Text(
-                                  item.cityName,
-                                  style: GoogleFonts.poppins(
-                                    color: const Color(0xFF222B18),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    height: 0.18,
-                                    // letterSpacing: 3,
-                                  ),
+                          final loadingCities =
+                              authController.isLoadingCities.value;
+                          return AbsorbPointer(
+                            absorbing: loadingCities,
+                            child: AppDropdownbuttonfiled(
+                              key: ValueKey(
+                                'city_${selectedStateId}_$loadingCities',
+                              ),
+
+                              items: loadingCities
+                                  ? <DropdownMenuItem<String>>[]
+                                  : authController.cities.map((item) {
+                                      return DropdownMenuItem<String>(
+                                        value: item.cityId.toString(),
+                                        child: Text(
+                                          item.cityName,
+                                          style: GoogleFonts.poppins(
+                                            color: const Color(0xFF222B18),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500,
+                                            height: 0.18,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+
+                              icon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
                                 ),
-                              );
-                            }).toList(),
-                            icon: Padding(
-                              padding: EdgeInsetsGeometry.symmetric(
-                                horizontal: 8,
+                                child: loadingCities
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Color(0xFFE86500),
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: AppColor.secondaryColor_400,
+                                      ),
                               ),
-                              child: Icon(
-                                Icons.keyboard_arrow_down,
-                                color: AppColor.secondaryColor_400,
+
+                              validator: authController.requiredFieldValidator(
+                                'Please select a city',
                               ),
-                            ),
-                            validator: authController.requiredFieldValidator(
-                              'Please select a city',
-                            ),
-                            prefixIcon: Padding(
-                              padding: const EdgeInsetsGeometry.symmetric(
-                                vertical: 11,
+                              prefixIcon: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                                child: SvgPicture.asset(AppIcon.building),
                               ),
-                              child: SvgPicture.asset(AppIcon.building),
+                              hintText: 'City'.tr(),
+                              borderRadius: BorderRadius.circular(4),
+                              height:
+                                  MediaQuery.of(context).size.height * 0.052,
+                              width: MediaQuery.of(context).size.width * 0.44,
+
+                              onTap: () {},
+
+                              onChanged: (value) {
+                                if (value != null) {
+                                  selectedCityId = int.parse(value);
+                                }
+                              },
                             ),
-                            hintText: 'City'.tr(),
-                            borderRadius: BorderRadius.circular(4),
-                            height: MediaQuery.of(context).size.height * 0.052,
-                            width: MediaQuery.of(context).size.width * 0.44,
-                            onChanged: (value) {
-                              if (value != null) {
-                                selectedStateId = int.parse(value);
-                              }
-                            },
                           );
                         }),
                       ],

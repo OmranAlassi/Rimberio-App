@@ -10,6 +10,7 @@ import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
+import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
 
 // ignore: must_be_immutable
 class AppShowmodalbottomsheet extends StatelessWidget {
@@ -138,60 +139,93 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                           height: MediaQuery.of(context).size.height * 0.052,
                           width: MediaQuery.of(context).size.width * 0.44,
                           onChanged: (value) {
-                            selectedStateId = int.parse(value!);
-                            authController.loadCities(selectedStateId);
+                            if (value != null) {
+                              final ProviderController providerController =
+                                  Get.find<ProviderController>();
+                              providerController.selectedStateId = RxInt(
+                                int.parse(value),
+                              );
+                              authController.loadCities(int.parse(value));
+                            }
                           },
                         ),
                       ),
 
                       Obx(() {
-                        return AppDropdownbuttonfiled(
-                          items: authController.cities.map((item) {
-                            return DropdownMenuItem<String>(
-                              value: item.cityId.toString(),
-                              child: Text(
-                                item.cityName,
-                                style: GoogleFonts.poppins(
-                                  color: const Color(0xFF222B18),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  height: 0.18,
-                                  // letterSpacing: 3,
-                                ),
+                        final loadingCities =
+                            authController.isLoadingCities.value;
+                        return AbsorbPointer(
+                          absorbing: loadingCities,
+                          child: AppDropdownbuttonfiled(
+                            key: ValueKey(
+                              'city_${selectedStateId}_$loadingCities',
+                            ),
+
+                            items: loadingCities
+                                ? <DropdownMenuItem<String>>[]
+                                : authController.cities.map((item) {
+                                    return DropdownMenuItem<String>(
+                                      value: item.cityId.toString(),
+                                      child: Text(
+                                        item.cityName,
+                                        style: GoogleFonts.poppins(
+                                          color: const Color(0xFF222B18),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          height: 0.18,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+
+                            icon: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
                               ),
-                            );
-                          }).toList(),
-                          icon: Padding(
-                            padding: EdgeInsetsGeometry.symmetric(
-                              horizontal: 8,
+                              child: loadingCities
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xFFE86500),
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: AppColor.secondaryColor_400,
+                                    ),
                             ),
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: AppColor.secondaryColor_400,
+
+                            validator: authController.requiredFieldValidator(
+                              'Please select a city',
                             ),
-                          ),
-                          validator: authController.requiredFieldValidator(
-                            'Please select a city',
-                          ),
-                          prefixIcon: Padding(
-                            padding: const EdgeInsetsGeometry.symmetric(
-                              vertical: 11,
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 11),
+                              child: SvgPicture.asset(AppIcon.building),
                             ),
-                            child: SvgPicture.asset(AppIcon.building),
+                            hintText: 'City'.tr(),
+                            borderRadius: BorderRadius.circular(4),
+                            height: MediaQuery.of(context).size.height * 0.052,
+                            width: MediaQuery.of(context).size.width * 0.44,
+
+                            onTap: () {},
+
+                            onChanged: (value) {
+                              if (value != null) {
+                                final ProviderController providerController =
+                                    Get.find<ProviderController>();
+                                providerController.selectedCityId = RxInt(
+                                  int.parse(value),
+                                );
+                              }
+                            },
                           ),
-                          hintText: 'City'.tr(),
-                          borderRadius: BorderRadius.circular(4),
-                          height: MediaQuery.of(context).size.height * 0.052,
-                          width: MediaQuery.of(context).size.width * 0.44,
-                          onChanged: (value) {
-                            if (value != null) {
-                              selectedStateId = int.parse(value);
-                            }
-                          },
                         );
                       }),
                     ],
                   ),
+
                   SizedBox(height: 9),
                   Row(
                     children: [AppTextStyle.lato2('Tags'.tr(), Colors.black)],
