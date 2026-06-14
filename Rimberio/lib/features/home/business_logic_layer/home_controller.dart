@@ -13,7 +13,6 @@ class HomeController extends GetxController {
   RxInt selectedindex = 0.obs;
   RxInt currentIndex = 0.obs;
   RxInt selectedCategory = 0.obs;
-
   RxBool isLoadingSliders = false.obs;
   RxBool isLoadingTags = false.obs;
   RxList<SliderModel> sliders = <SliderModel>[].obs;
