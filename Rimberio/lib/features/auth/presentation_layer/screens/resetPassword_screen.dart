@@ -87,7 +87,10 @@ class ResetpasswordScreen extends StatelessWidget {
                         controller: passcontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
                           child: SvgPicture.asset(
                             AppIcon.lock,
                             // ignore: deprecated_member_use
@@ -105,7 +108,10 @@ class ResetpasswordScreen extends StatelessWidget {
                                 !authController.isobscure4.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure4.value
                                   ? AppIcon.eyesClosed
@@ -124,7 +130,10 @@ class ResetpasswordScreen extends StatelessWidget {
                         controller: passcontroller2,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
 
                           child: SvgPicture.asset(
                             AppIcon.lock,
@@ -143,7 +152,10 @@ class ResetpasswordScreen extends StatelessWidget {
                                 !authController.isobscure5.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure5.value
                                   ? AppIcon.eyesClosed

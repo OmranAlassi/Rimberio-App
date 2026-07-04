@@ -838,19 +838,21 @@ class HomeScreen extends StatelessWidget {
                                     ),
 
                                     Row(
-                                      spacing: 4,
+                                      mainAxisSize: MainAxisSize.min,
                                       mainAxisAlignment:
                                           MainAxisAlignment.start,
                                       children: [
-                                        const SizedBox(width: 8),
+                                        Spacer(),
                                         SvgPicture.asset(
                                           AppIcon.eye,
                                           width: 14,
                                         ),
+                                        SizedBox(width: 6),
                                         AppTextStyle.lato(
                                           "${provider.views} ${'Views'.tr()}",
                                           const Color(0XFF717171),
                                         ),
+                                        Spacer(flex: 4),
                                       ],
                                     ),
 

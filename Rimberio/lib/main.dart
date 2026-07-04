@@ -29,9 +29,7 @@ class MyApp extends StatelessWidget {
       locale: context.locale,
       title: 'Service provider',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Color(0xFFFFFFFF)),
-      ),
+      theme: ThemeData(scaffoldBackgroundColor: Colors.white),
       getPages: RoutingManager.getPages(),
       initialRoute: RoutingManager.splashScr,
     );

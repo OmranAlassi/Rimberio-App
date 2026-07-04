@@ -86,7 +86,10 @@ class LoginScreen extends StatelessWidget {
                         controller: passcontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
                           child: SvgPicture.asset(
                             AppIcon.lock,
                             // ignore: deprecated_member_use
@@ -104,7 +107,10 @@ class LoginScreen extends StatelessWidget {
                                 !authController.isobscure.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure.value
                                   ? AppIcon.eyesClosed

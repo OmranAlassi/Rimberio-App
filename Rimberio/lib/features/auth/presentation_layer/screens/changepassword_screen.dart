@@ -87,7 +87,10 @@ class ChangepasswordScreen extends StatelessWidget {
                         controller: oldPasscontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
                           child: SvgPicture.asset(
                             AppIcon.lock,
                             // ignore: deprecated_member_use
@@ -105,7 +108,10 @@ class ChangepasswordScreen extends StatelessWidget {
                                 !authController.isobscure6.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure6.value
                                   ? AppIcon.eyesClosed
@@ -124,7 +130,10 @@ class ChangepasswordScreen extends StatelessWidget {
                         controller: newPasscontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
 
                           child: SvgPicture.asset(
                             AppIcon.lock,
@@ -143,7 +152,10 @@ class ChangepasswordScreen extends StatelessWidget {
                                 !authController.isobscure7.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure7.value
                                   ? AppIcon.eyesClosed
@@ -162,7 +174,10 @@ class ChangepasswordScreen extends StatelessWidget {
                         controller: confPasscontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
 
                           child: SvgPicture.asset(AppIcon.lock),
                         ),
@@ -177,7 +192,10 @@ class ChangepasswordScreen extends StatelessWidget {
                                 !authController.isobscure8.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure8.value
                                   ? AppIcon.eyesClosed

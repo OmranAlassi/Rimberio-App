@@ -259,7 +259,10 @@ class RegisterScr extends StatelessWidget {
                         controller: passcontroller,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
                           child: SvgPicture.asset(AppIcon.lock),
                         ),
                         hintText: AppTextStyle.lato(
@@ -273,7 +276,10 @@ class RegisterScr extends StatelessWidget {
                                 !authController.isobscure3.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure3.value
                                   ? AppIcon.eyesClosed
@@ -291,8 +297,10 @@ class RegisterScr extends StatelessWidget {
                         controller: passcontroller2,
                         keyboardType: TextInputType.text,
                         prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-
+                          padding: EdgeInsets.symmetric(
+                            vertical: 12.5,
+                            horizontal: 16,
+                          ),
                           child: SvgPicture.asset(AppIcon.lock),
                         ),
                         hintText: AppTextStyle.lato(
@@ -306,7 +314,10 @@ class RegisterScr extends StatelessWidget {
                                 !authController.isobscure2.value;
                           },
                           child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.5,
+                              horizontal: 16,
+                            ),
                             child: SvgPicture.asset(
                               authController.isobscure2.value
                                   ? AppIcon.eyesClosed

@@ -149,7 +149,7 @@ class ContactusScreen extends StatelessWidget {
                           left: 8,
                           bottom: MediaQuery.of(context).size.width * 0.16,
                         ),
-                        child: SvgPicture.asset(AppIcon.vector),
+                        child: SvgPicture.asset(AppIcon.vector, height: 21),
                       ),
                       hintText: Padding(
                         padding: EdgeInsets.only(
