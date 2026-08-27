@@ -44,6 +44,34 @@ class _ProviderScreenState extends State<ProviderScreen> {
   int selectedCityId = 1;
   int selectedCategory = 1;
   int selectedSubCategory = 1;
+  int formResetToken = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    authController.imageFile.value = null;
+  }
+
+  void _clearSubmittedForm() {
+    namecontroller.clear();
+    shopnamecontroller.clear();
+    discriptioncontroller.clear();
+    phonecontroller.clear();
+    wlinkcontroller.clear();
+    inlinkcontroller.clear();
+    faclinkcontroller.clear();
+    selectedStateId = 1;
+    selectedCityId = 1;
+    selectedCategory = 1;
+    selectedSubCategory = 1;
+    formResetToken++;
+    providerController.imageFile.value = null;
+    authController.imageFile.value = null;
+    formKey.currentState?.reset();
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   void dispose() {
@@ -112,9 +140,11 @@ class _ProviderScreenState extends State<ProviderScreen> {
             top: MediaQuery.of(context).size.height * 0.253,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Form(
-                key: formKey,
-                child: Column(
+              child: KeyedSubtree(
+                key: ValueKey('provider_form_$formResetToken'),
+                child: Form(
+                  key: formKey,
+                  child: Column(
                   spacing: 24,
                   children: [
                      SizedBox(height: MediaQuery.of(context).size.height * 0.01),
@@ -125,19 +155,19 @@ class _ProviderScreenState extends State<ProviderScreen> {
                         decoration: BoxDecoration(
                           color: Color(0xFFFFD2B0),
                           borderRadius: BorderRadius.circular(10),
-                          image: authController.imageFile.value != null
+                          image: providerController.imageFile.value != null
                               ? DecorationImage(
                                   image: FileImage(
-                                    authController.imageFile.value!,
+                                    providerController.imageFile.value!,
                                   ),
                                   fit: BoxFit.cover,
                                 )
                               : null,
                         ),
-                        child: authController.imageFile.value == null
+                        child: providerController.imageFile.value == null
                             ? IconButton(
                                 onPressed: () {
-                                  authController.pickImage();
+                                  providerController.pickImage();
                                 },
                                 icon: SvgPicture.asset(AppIcon.camera),
                               )
@@ -498,26 +528,35 @@ class _ProviderScreenState extends State<ProviderScreen> {
                           ? SpinKitRing(color: Color(0xFFE86500), lineWidth: 4)
                           : AppElevatedbutton(
                               backgroundColor: AppColor.green_500,
-                              onPressed: () {
-                                if (formKey.currentState!.validate()) {
-                                  providerController.providerRequest(
-                                    phonecontroller.text,
-                                    namecontroller.text,
-                                    discriptioncontroller.text,
-                                    discriptioncontroller.text,
-                                    faclinkcontroller.text,
-                                    wlinkcontroller.text,
-                                    inlinkcontroller.text,
-                                    selectedStateId,
-                                    selectedCategory,
-                                    selectedSubCategory,
-                                    3, //frombackend keep it
-                                    2, //frombackend keep it
-                                    1, //frombackend keep it
-                                    selectedCityId,
-                                    shopnamecontroller.text,
-                                    shopnamecontroller.text,
-                                  );
+                              onPressed: () async {
+                                if (!formKey.currentState!.validate()) {
+                                  return;
+                                }
+                                final success =
+                                    await providerController.providerRequest(
+                                  phonecontroller.text,
+                                  namecontroller.text,
+                                  discriptioncontroller.text,
+                                  discriptioncontroller.text,
+                                  faclinkcontroller.text,
+                                  wlinkcontroller.text,
+                                  inlinkcontroller.text,
+                                  selectedStateId,
+                                  selectedCategory,
+                                  selectedSubCategory,
+                                  3, //from backend keep it
+                                  2, //from backend keep it
+                                  1, //from backend keep it
+                                  selectedCityId,
+                                  shopnamecontroller.text,
+                                  shopnamecontroller.text,
+                                );
+                                if (!mounted || !success) {
+                                  return;
+                                }
+                                _clearSubmittedForm();
+                                if (Navigator.of(context).canPop()) {
+                                  Navigator.of(context).pop();
                                 }
                               },
                               title: 'Send Request'.tr(),
@@ -526,6 +565,7 @@ class _ProviderScreenState extends State<ProviderScreen> {
                     SizedBox(height: 16),
                   ],
                 ),
+              ),
               ),
             ),
           ),

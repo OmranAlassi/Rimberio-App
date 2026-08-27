@@ -57,6 +57,30 @@ class RoutingManager {
     );
   }
 
+  static String _argumentPhone() {
+    final args = Get.arguments;
+    if (args is String) {
+      return args;
+    }
+    if (args is Map) {
+      return args['phone']?.toString() ?? '';
+    }
+    return '';
+  }
+
+  static String _argumentText(String key) {
+    final args = Get.arguments;
+    if (args is Map) {
+      return args[key]?.toString() ?? '';
+    }
+    return '';
+  }
+
+  static bool _argumentFlag(String key) {
+    final args = Get.arguments;
+    return args is Map && args[key] == true;
+  }
+
   static List<GetPage> getPages() {
     return [
       _page(splashScr, () => SplashScreen()),
@@ -64,12 +88,18 @@ class RoutingManager {
       _page(registerScr, () => RegisterScr()),
       _page(
         verifyScr,
-        () => VerifyScreen(phone: Get.arguments as String),
+        () => VerifyScreen(
+          phone: _argumentPhone(),
+          forPasswordReset: _argumentFlag('forPasswordReset'),
+        ),
       ),
       _page(forgetpassword, () => ForgetpasswordScreen()),
       _page(
         resetPassword,
-        () => ResetpasswordScreen(phone: Get.arguments as String),
+        () => ResetpasswordScreen(
+          phone: _argumentPhone(),
+          code: _argumentText('code'),
+        ),
       ),
       _page(superHome, () => SuperHome()),
       _page(homeScr, () => HomeScreen()),

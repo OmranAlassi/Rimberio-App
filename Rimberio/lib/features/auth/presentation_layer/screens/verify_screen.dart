@@ -10,23 +10,28 @@ import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/error/app_exception.dart';
 import 'package:service_provider/core/error/app_feedback.dart';
+import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/auth/business_logic_layer/otp_controller.dart';
+import 'package:service_provider/features/auth/data_layer/saved_login.dart';
 import 'package:service_provider/features/auth/presentation_layer/widgets/custom_pinput.dart';
 import 'package:service_provider/common/widgets/app_back_button.dart';
 
 class VerifyScreen extends StatefulWidget {
-  const VerifyScreen({super.key, required this.phone});
+  const VerifyScreen({
+    super.key,
+    required this.phone,
+    this.forPasswordReset = false,
+  });
   final String phone;
+  final bool forPasswordReset;
 
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
 }
 
 class _VerifyScreenState extends State<VerifyScreen> {
-  _VerifyScreenState() {
-    Get.put(AuthController());
-  }
+  final AuthController authController = Get.put(AuthController());
   final OtpController otpController = Get.put(OtpController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController verifycontroller = TextEditingController();
@@ -58,9 +63,27 @@ class _VerifyScreenState extends State<VerifyScreen> {
     return null;
   }
 
+  void _onBack() {
+    if (widget.forPasswordReset) {
+      Get.offAllNamed(
+        RoutingManager.loginScr,
+        arguments: loginPhoneInput(widget.phone),
+      );
+      return;
+    }
+    Get.back();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: !widget.forPasswordReset,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && widget.forPasswordReset) {
+          _onBack();
+        }
+      },
+      child: Scaffold(
       body: Stack(
         children: [
           Column(
@@ -83,7 +106,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                     children: [
                       SizedBox(height: 16),
                       AppBackButton(
-                        onTap: () => Get.back(),
+                        onTap: _onBack,
                         icon: AppIcon.frame,
                       ),
                       AppTextStyle.cairo2(
@@ -144,6 +167,12 @@ class _VerifyScreenState extends State<VerifyScreen> {
                         InkWell(
                           onTap: () {
                             if (otpController.seconds.value == 0) {
+                              if (widget.forPasswordReset) {
+                                authController.forgotPassword(
+                                  widget.phone,
+                                  openVerifyScreen: false,
+                                );
+                              }
                               otpController.startTimer();
                             } else {
                               AppFeedback.error(
@@ -173,7 +202,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
                                       otpController.otp(
                                         widget.phone,
                                         verifycontroller.text,
-                                        1,
+                                        widget.forPasswordReset ? 0 : 1,
+                                        forPasswordReset:
+                                            widget.forPasswordReset,
                                       );
                                     }
                                   },
@@ -190,6 +221,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }

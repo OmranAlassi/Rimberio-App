@@ -13,6 +13,7 @@ import 'package:service_provider/core/session/session_reset.dart';
 import 'package:service_provider/features/auth/data_layer/models/city_model.dart';
 import 'package:service_provider/features/auth/data_layer/models/state_model.dart';
 import 'package:service_provider/features/auth/data_layer/models/user_model.dart';
+import 'package:service_provider/features/auth/data_layer/pending_provider_request.dart';
 import 'package:service_provider/features/auth/data_layer/saved_login.dart';
 import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
 import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
@@ -74,7 +75,12 @@ class AuthController extends GetxController {
       if (success) {
         rememberLogin(phone);
         loadUserData(phone: phone);
-        AppFeedback.success('Login successfuly', 'Welcome!');
+        final becameProvider = await PendingProviderRequest.submitAfterSession(
+          phone: phone,
+        );
+        if (!becameProvider) {
+          AppFeedback.success('Login successfuly', 'Welcome!');
+        }
         Get.offAllNamed(RoutingManager.superHome);
       }
     } catch (e) {
@@ -196,7 +202,10 @@ class AuthController extends GetxController {
   }
 
   //------------ForgotPassword-------------//
-  Future<void> forgotPassword(String phone) async {
+  Future<void> forgotPassword(
+    String phone, {
+    bool openVerifyScreen = true,
+  }) async {
     try {
       isLoading.value = true;
       bool success = await _authService.forgotPassword(phone: phone);
@@ -205,7 +214,12 @@ class AuthController extends GetxController {
           'Reset password code sent successfully',
           'you will resive a code message',
         );
-        Get.toNamed(RoutingManager.resetPassword, arguments: phone);
+        if (openVerifyScreen) {
+          Get.toNamed(
+            RoutingManager.verifyScr,
+            arguments: {'phone': phone, 'forPasswordReset': true},
+          );
+        }
       }
     } catch (e) {
       AppFeedback.error(e);
@@ -214,11 +228,11 @@ class AuthController extends GetxController {
     }
   }
 
-  //------------resetpassword-------------//
   Future<void> resetpassword(
     String phone,
     String password,
     String passwordconfirmation,
+    String code,
   ) async {
     try {
       isLoading.value = true;
@@ -226,6 +240,7 @@ class AuthController extends GetxController {
         phone: phone,
         password: password,
         passwordconfirmation: passwordconfirmation,
+        code: code,
       );
       if (success) {
         AppFeedback.success('Reset password successfully', 'Log in again');

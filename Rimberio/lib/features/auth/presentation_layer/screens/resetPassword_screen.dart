@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart' hide Trans;
+import 'package:service_provider/common/widgets/app_back_button.dart';
 import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_textformfiled.dart';
@@ -12,12 +13,18 @@ import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
+import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+import 'package:service_provider/features/auth/data_layer/saved_login.dart';
 
 class ResetpasswordScreen extends StatefulWidget {
-  const ResetpasswordScreen({super.key, required this.phone});
+  const ResetpasswordScreen({
+    super.key,
+    required this.phone,
+    required this.code,
+  });
   final String phone;
+  final String code;
 
   @override
   State<ResetpasswordScreen> createState() => _ResetpasswordScreenState();
@@ -36,177 +43,191 @@ class _ResetpasswordScreenState extends State<ResetpasswordScreen> {
     super.dispose();
   }
 
+  void _goToLogin() {
+    Get.offAllNamed(
+      RoutingManager.loginScr,
+      arguments: loginPhoneInput(widget.phone),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              Container(
-                height: MediaQuery.of(context).size.height * 0.30,
-                width: MediaQuery.of(context).size.width * 1,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage(AppImage.publicImage),
-                    fit: BoxFit.cover,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _goToLogin();
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                Container(
+                  height: MediaQuery.of(context).size.height * 0.30,
+                  width: MediaQuery.of(context).size.width * 1,
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage(AppImage.publicImage),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 22),
+                    child: Column(
+                      spacing: 13,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 16),
+                        AppBackButton(
+                          onTap: _goToLogin,
+                          icon: AppIcon.frame,
+                        ),
+                        AppTextStyle.cairo2(
+                          'Reset Password'.tr(),
+                          AppColor.purple_50,
+                        ),
+                        AppTextStyle.lato4(
+                          'Create your new password to access your account'
+                              .tr(),
+                          AppColor.purple_50,
+                          14,
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.018,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 22),
-                  child: Column(
-                    spacing: 13,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: 16),
-                      AppBackButton(
-                        onTap: () => Get.back(),
-                        icon: AppIcon.frame,
-                      ),
-                      AppTextStyle.cairo2(
-                        'Reset Password'.tr(),
-                        AppColor.purple_50,
-                      ),
-                      AppTextStyle.lato4(
-                        'Create your new password to access your account'.tr(),
-                        AppColor.purple_50,
-                        14,
-                      ),
-                      SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.018,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          AppPositioned(
-            top: MediaQuery.of(context).size.height * 0.253,
-            child: Obx(() {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    spacing: 32,
-                    children: [
-                      SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.01,
-                      ),
-                      AppTextformfiled(
-                        borderRadius: BorderRadius.circular(7),
-                        validator: authController.validatePassword(),
-                        obscureText: authController.isobscure4.value,
-                        controller: passcontroller,
-                        keyboardType: TextInputType.text,
-                        prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 12.5,
-                            horizontal: 16,
-                          ),
-                          child: SvgPicture.asset(
-                            AppIcon.lock,
-                            // ignore: deprecated_member_use
-                            color: AppColor.secondaryColor_400,
-                          ),
+              ],
+            ),
+            AppPositioned(
+              top: MediaQuery.of(context).size.height * 0.253,
+              child: Obx(() {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Form(
+                    key: formKey,
+                    child: Column(
+                      spacing: 32,
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.01,
                         ),
-                        hintText: AppTextStyle.lato(
-                          'Write Password...'.tr(),
-                          AppColor.gray,
-                        ),
-                        textInputAction: TextInputAction.next,
-                        suffixicon: InkWell(
-                          onTap: () {
-                            authController.isobscure4.value =
-                                !authController.isobscure4.value;
-                          },
-                          child: Padding(
+                        AppTextformfiled(
+                          borderRadius: BorderRadius.circular(7),
+                          validator: authController.validatePassword(),
+                          obscureText: authController.isobscure4.value,
+                          controller: passcontroller,
+                          keyboardType: TextInputType.text,
+                          prefixIcon: Padding(
                             padding: EdgeInsets.symmetric(
                               vertical: 12.5,
                               horizontal: 16,
                             ),
                             child: SvgPicture.asset(
-                              authController.isobscure4.value
-                                  ? AppIcon.eyesClosed
-                                  : AppIcon.eyesOpen,
+                              AppIcon.lock,
+                              // ignore: deprecated_member_use
+                              color: AppColor.secondaryColor_400,
+                            ),
+                          ),
+                          hintText: AppTextStyle.lato(
+                            'Write Password...'.tr(),
+                            AppColor.gray,
+                          ),
+                          textInputAction: TextInputAction.next,
+                          suffixicon: InkWell(
+                            onTap: () {
+                              authController.isobscure4.value =
+                                  !authController.isobscure4.value;
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: 12.5,
+                                horizontal: 16,
+                              ),
+                              child: SvgPicture.asset(
+                                authController.isobscure4.value
+                                    ? AppIcon.eyesClosed
+                                    : AppIcon.eyesOpen,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-
-                      AppTextformfiled(
-                        borderRadius: BorderRadius.circular(7),
-                        validator: authController.confirmPasswordValidator(
-                          passcontroller,
-                        ),
-                        obscureText: authController.isobscure5.value,
-                        controller: passcontroller2,
-                        keyboardType: TextInputType.text,
-                        prefixIcon: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 12.5,
-                            horizontal: 16,
+                        AppTextformfiled(
+                          borderRadius: BorderRadius.circular(7),
+                          validator: authController.confirmPasswordValidator(
+                            passcontroller,
                           ),
-
-                          child: SvgPicture.asset(
-                            AppIcon.lock,
-                            // ignore: deprecated_member_use
-                            color: AppColor.secondaryColor_400,
-                          ),
-                        ),
-                        hintText: AppTextStyle.lato(
-                          'Confirm Password...'.tr(),
-                          AppColor.gray,
-                        ),
-                        textInputAction: TextInputAction.done,
-                        suffixicon: InkWell(
-                          onTap: () {
-                            authController.isobscure5.value =
-                                !authController.isobscure5.value;
-                          },
-                          child: Padding(
+                          obscureText: authController.isobscure5.value,
+                          controller: passcontroller2,
+                          keyboardType: TextInputType.text,
+                          prefixIcon: Padding(
                             padding: EdgeInsets.symmetric(
                               vertical: 12.5,
                               horizontal: 16,
                             ),
                             child: SvgPicture.asset(
-                              authController.isobscure5.value
-                                  ? AppIcon.eyesClosed
-                                  : AppIcon.eyesOpen,
+                              AppIcon.lock,
+                              // ignore: deprecated_member_use
+                              color: AppColor.secondaryColor_400,
+                            ),
+                          ),
+                          hintText: AppTextStyle.lato(
+                            'Confirm Password...'.tr(),
+                            AppColor.gray,
+                          ),
+                          textInputAction: TextInputAction.done,
+                          suffixicon: InkWell(
+                            onTap: () {
+                              authController.isobscure5.value =
+                                  !authController.isobscure5.value;
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: 12.5,
+                                horizontal: 16,
+                              ),
+                              child: SvgPicture.asset(
+                                authController.isobscure5.value
+                                    ? AppIcon.eyesClosed
+                                    : AppIcon.eyesOpen,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-
-                      Obx(() {
-                        return authController.isLoading.value
-                            ? SpinKitRing(
-                                color: Color(0xFFE86500),
-                                lineWidth: 4,
-                              )
-                            : AppElevatedbutton(
-                                backgroundColor: AppColor.green_500,
-                                onPressed: () {
-                                  if (formKey.currentState!.validate()) {
-                                    authController.resetpassword(
-                                      widget.phone,
-                                      passcontroller.text,
-                                      passcontroller2.text,
-                                    );
-                                  }
-                                },
-                                title: 'Reset Password'.tr(),
-                              );
-                      }),
-                    ],
+                        Obx(() {
+                          return authController.isLoading.value
+                              ? SpinKitRing(
+                                  color: Color(0xFFE86500),
+                                  lineWidth: 4,
+                                )
+                              : AppElevatedbutton(
+                                  backgroundColor: AppColor.green_500,
+                                  onPressed: () {
+                                    if (formKey.currentState!.validate()) {
+                                      authController.resetpassword(
+                                        widget.phone,
+                                        passcontroller.text,
+                                        passcontroller2.text,
+                                        widget.code,
+                                      );
+                                    }
+                                  },
+                                  title: 'Reset Password'.tr(),
+                                );
+                        }),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
-          ),
-        ],
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }

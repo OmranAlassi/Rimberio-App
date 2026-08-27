@@ -32,6 +32,7 @@ class AuthService {
     required String phone,
     required String code,
     required int forVerifiyAccount,
+    bool persistSession = true,
   }) {
     return ApiClient.run(() async {
       final response = await _dio.post(
@@ -43,6 +44,9 @@ class AuthService {
         },
       );
       ApiClient.ensureSuccess(response, 'Login Failed');
+      if (!persistSession) {
+        return true;
+      }
       final payload = _mapData(response.data);
       if (payload == null) {
         throw AppException.fromBody(response.data, 'Login Failed');
@@ -113,13 +117,14 @@ class AuthService {
     required String phone,
     required String password,
     required String passwordconfirmation,
+    required String code,
   }) {
     return ApiClient.run(() async {
       final response = await _dio.post(
         '/auth/reset-password',
         data: {
           'phone': phone,
-          'code': 1111,
+          'code': code,
           'password': password,
           'password_confirmation': passwordconfirmation,
         },

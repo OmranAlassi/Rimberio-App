@@ -4,6 +4,8 @@ import 'package:get/get.dart' hide Trans;
 import 'package:service_provider/core/error/app_feedback.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/features/auth/data_layer/pending_provider_request.dart';
+import 'package:service_provider/features/auth/data_layer/saved_login.dart';
 import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
 
 class OtpController extends GetxController {
@@ -20,19 +22,39 @@ class OtpController extends GetxController {
     startTimer();
   }
 
-  Future<void> otp(String phone, String otp, int forVerifiyAccount) async {
+  Future<void> otp(
+    String phone,
+    String otp,
+    int forVerifiyAccount, {
+    bool forPasswordReset = false,
+  }) async {
     try {
       isLoading.value = true;
       final success = await _authService.otp(
         phone: phone,
         code: otp,
         forVerifiyAccount: forVerifiyAccount,
+        persistSession: !forPasswordReset,
       );
       if (success) {
+        if (forPasswordReset) {
+          Get.offNamedUntil(
+            RoutingManager.resetPassword,
+            (route) => route.settings.name == RoutingManager.loginScr,
+            arguments: {'phone': phone, 'code': otp},
+          );
+          return;
+        }
         if (Get.isRegistered<AuthController>()) {
           Get.find<AuthController>().loadUserData(phone: phone);
         }
-        AppFeedback.success('Login successfuly', 'Welcome!');
+        rememberLogin(phone);
+        final becameProvider = await PendingProviderRequest.submitAfterSession(
+          phone: phone,
+        );
+        if (!becameProvider) {
+          AppFeedback.success('Login successfuly', 'Welcome!');
+        }
         Get.offAllNamed(RoutingManager.superHome);
       }
     } catch (e) {

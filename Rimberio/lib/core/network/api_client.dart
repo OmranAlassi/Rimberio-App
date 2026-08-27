@@ -21,7 +21,9 @@ class ApiClient {
         onRequest: (options, handler) {
           options.headers['Accept'] = 'application/json';
           options.headers['Accept-Language'] = _languageCode();
-          if (_shouldAttachToken(options.path)) {
+          if (options.extra['skipAuth'] == true) {
+            options.headers.remove('Authorization');
+          } else if (_shouldAttachToken(options.path)) {
             final token = GetStorage().read('token');
             if (token != null && token.toString().isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
