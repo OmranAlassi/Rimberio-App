@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class ProviderModel {
   final int id;
   final String providerName;
@@ -7,6 +9,7 @@ class ProviderModel {
   final int views;
   final String mainImage;
   final List<String> gallery;
+  final int subCategoryId;
   final String subCategoryName;
   final List<String> tags;
 
@@ -20,6 +23,7 @@ class ProviderModel {
     required this.mainImage,
     required this.gallery,
     required this.tags,
+    required this.subCategoryId,
     required this.subCategoryName,
   });
 
@@ -59,16 +63,13 @@ class ProviderModel {
       views: parsedViews,
       mainImage: mainImg,
       gallery: galleryUrls,
+      subCategoryId: json['subCategory']?['id'] ?? 0,
       subCategoryName: json['subCategory']?['name'] ?? '',
       tags: tagNames,
     );
   }
 
-  static List<ProviderModel> fromJsonList(Map<String, dynamic> json) {
-    List<ProviderModel> providers = [];
-    if (json['data'] != null && json['data'] is List) {
-      json['data'].forEach((e) => providers.add(ProviderModel.fromJson(e)));
-    }
-    return providers;
+  static List<ProviderModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, ProviderModel.fromJson);
   }
 }

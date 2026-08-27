@@ -1,5 +1,7 @@
 // ignore_for_file: non_constant_identifier_names
 
+import 'package:service_provider/core/network/json_list.dart';
+
 class SubCategoryModel {
   final int id;
   final String name;
@@ -19,11 +21,7 @@ class SubCategoryModel {
     );
   }
 
-  static List<SubCategoryModel> fromJsonList(Map<String, dynamic> json) {
-    List<SubCategoryModel> sub_categories = [];
-    json['data'].forEach(
-      (e) => sub_categories.add(SubCategoryModel.fromJson(e)),
-    );
-    return sub_categories;
+  static List<SubCategoryModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, SubCategoryModel.fromJson);
   }
 }

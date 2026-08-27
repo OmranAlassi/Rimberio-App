@@ -41,28 +41,33 @@ class CustomShowbottomsheet extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: 15),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 54, right: 76),
-                        child: AppTextStyle.lato4(
-                          text, //..
-                          Color(0xFF000000),
-                          22,
+                  SizedBox(
+                    height: 48,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Center(
+                          child: AppTextStyle.lato4(
+                            text,
+                            Color(0xFF000000),
+                            22,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          Get.back();
-                        },
-                        icon: Icon(
-                          size: 30,
-                          Icons.close,
-                          color: Color(0XFFB0B0B0),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: IconButton(
+                            onPressed: () {
+                              Get.back();
+                            },
+                            icon: Icon(
+                              size: 30,
+                              Icons.close,
+                              color: Color(0XFFB0B0B0),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   SizedBox(height: 24),
                   widget ?? Text(''),

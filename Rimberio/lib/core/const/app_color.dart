@@ -10,4 +10,5 @@ class AppColor {
   static Color foundationSeconday = Color(0XFFFAF1FD);
   static Color foundationTertiary = Color(0XFFEAF0FC);
   static Color gray2 = Color(0xFFBFCBE3);
+  static Color gray3 = Color(0xFF585E69);
 }

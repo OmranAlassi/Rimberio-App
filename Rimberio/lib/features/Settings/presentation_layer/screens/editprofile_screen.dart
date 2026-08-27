@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,17 +9,24 @@ import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
 import 'package:service_provider/common/widgets/app_phone_input_box.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_textformfiled.dart';
+import 'package:service_provider/common/widgets/app_user_avatar.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-// ignore: must_be_immutable
-class EditprofileScreen extends StatelessWidget {
-  EditprofileScreen({super.key});
+class EditprofileScreen extends StatefulWidget {
+  const EditprofileScreen({super.key});
+
+  @override
+  State<EditprofileScreen> createState() => _EditprofileScreenState();
+}
+
+class _EditprofileScreenState extends State<EditprofileScreen> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController phonecontroller = TextEditingController();
@@ -27,7 +34,22 @@ class EditprofileScreen extends StatelessWidget {
   final TextEditingController lastnamecontroller = TextEditingController();
   final SettingsController settingsController = Get.put(SettingsController());
   final RxInt selectedStateId = 1.obs;
-  final RxInt selectedCityId = 1.obs;
+  final RxInt selectedCityId = 0.obs;
+
+  @override
+  void initState() {
+    super.initState();
+    phonecontroller.text = authController.currentUser.value?.phone ?? '';
+  }
+
+  @override
+  void dispose() {
+    phonecontroller.dispose();
+    namecontroller.dispose();
+    lastnamecontroller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,12 +76,7 @@ class EditprofileScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              Get.back();
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
-                          ),
+                          AppBackButton(onTap: () => Get.back()),
                           AppTextStyle.lato4(
                             'Edit Profile'.tr(),
                             Color(0xFFFBFCFE),
@@ -83,6 +100,12 @@ class EditprofileScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () async {
+              authController.loadUserData();
+              phonecontroller.text =
+                  authController.currentUser.value?.phone ?? '';
+              await authController.loadStates();
+            },
             top: MediaQuery.of(context).size.height * 0.166,
             child: Form(
               key: formKey,
@@ -91,34 +114,42 @@ class EditprofileScreen extends StatelessWidget {
                 child: Column(
                   spacing: 24,
                   children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                     Stack(
                       children: [
                         Obx(
-                          () => Container(
-                            height: 122,
-                            width: 122,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              image: DecorationImage(
-                                image:
-                                    settingsController.imageFile.value != null
-                                    ? FileImage(
-                                        settingsController.imageFile.value!,
-                                      )
-                                    : AssetImage(
-                                        'assets/images/person-male-svgrepo-com.png',
-                                      ),
-                                fit: BoxFit.cover,
+                          () => InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () {
+                              settingsController.pickImage();
+                            },
+                            child: Container(
+                              key: ValueKey(
+                                settingsController.imageFile.value?.path ??
+                                    authController.avatarUrl,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  blurRadius: 7,
-                                  offset: Offset(1, 1),
-                                  // ignore: deprecated_member_use
-                                  color: Color(0xFF000000).withOpacity(0.25),
+                              height: 122,
+                              width: 122,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                image: DecorationImage(
+                                  image: appUserAvatarImage(
+                                    localFile:
+                                        settingsController.imageFile.value,
+                                    imageUrl: authController.avatarUrl,
+                                  ),
+                                  fit: BoxFit.cover,
                                 ),
-                              ],
+                                boxShadow: [
+                                  BoxShadow(
+                                    blurRadius: 7,
+                                    offset: Offset(1, 1),
+                                    // ignore: deprecated_member_use
+                                    color: Color(0xFF000000).withOpacity(0.25),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -142,9 +173,6 @@ class EditprofileScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         AppTextformfiled(
-                          validator: authController.requiredFieldValidator(
-                            'Please fill out this field',
-                          ),
                           controller: namecontroller,
                           height: 48,
                           width: MediaQuery.of(context).size.width * 0.44,
@@ -162,9 +190,6 @@ class EditprofileScreen extends StatelessWidget {
                         ),
 
                         AppTextformfiled(
-                          validator: authController.requiredFieldValidator(
-                            'Please fill out this field',
-                          ),
                           controller: lastnamecontroller,
                           height: 48,
                           width: MediaQuery.of(context).size.width * 0.44,
@@ -183,6 +208,7 @@ class EditprofileScreen extends StatelessWidget {
                       ],
                     ),
                     AppPhoneInputBox(
+                      readOnly: true,
                       textInputAction: TextInputAction.next,
                       controller: phonecontroller,
                       validator: authController.phoneValidator(),
@@ -217,9 +243,7 @@ class EditprofileScreen extends StatelessWidget {
                                 color: AppColor.secondaryColor_400,
                               ),
                             ),
-                            validator: authController.requiredFieldValidator(
-                              'Please select a state',
-                            ),
+                            validator: (value) => null,
                             prefixIcon: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               child: SvgPicture.asset(AppIcon.state),
@@ -260,9 +284,7 @@ class EditprofileScreen extends StatelessWidget {
                                 color: AppColor.secondaryColor_400,
                               ),
                             ),
-                            validator: authController.requiredFieldValidator(
-                              'Please select a city',
-                            ),
+                            validator: (value) => null,
                             prefixIcon: Padding(
                               padding: const EdgeInsetsGeometry.symmetric(
                                 vertical: 11,
@@ -292,7 +314,9 @@ class EditprofileScreen extends StatelessWidget {
                                     namecontroller.text,
                                     lastnamecontroller.text,
                                     phonecontroller.text,
-                                    selectedCityId.value,
+                                    selectedCityId.value == 0
+                                        ? null
+                                        : selectedCityId.value,
                                   );
                                 }
                               },

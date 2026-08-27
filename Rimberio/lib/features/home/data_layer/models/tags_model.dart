@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class TagsModel {
   final String name;
   TagsModel({required this.name});
@@ -5,9 +7,7 @@ class TagsModel {
     return TagsModel(name: json['name']);
   }
 
-  static List<TagsModel> fromJsonList(Map<String, dynamic> json) {
-    List<TagsModel> tags = [];
-    json['data'].forEach((e) => tags.add(TagsModel.fromJson(e)));
-    return tags;
+  static List<TagsModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, TagsModel.fromJson);
   }
 }

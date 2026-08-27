@@ -1,6 +1,4 @@
-import 'dart:developer';
-
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
@@ -15,11 +13,17 @@ import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-class ContactusScreen extends StatelessWidget {
-  ContactusScreen({super.key});
+class ContactusScreen extends StatefulWidget {
+  const ContactusScreen({super.key});
 
+  @override
+  State<ContactusScreen> createState() => _ContactusScreenState();
+}
+
+class _ContactusScreenState extends State<ContactusScreen> {
   final AuthController authController = Get.find<AuthController>();
   final SettingsController settController = Get.put(SettingsController());
 
@@ -28,6 +32,16 @@ class ContactusScreen extends StatelessWidget {
   final TextEditingController namecontroller = TextEditingController();
   final TextEditingController lastnamecontroller = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+
+  @override
+  void dispose() {
+    phonecontroller.dispose();
+    namecontroller.dispose();
+    lastnamecontroller.dispose();
+    descriptionController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,12 +68,7 @@ class ContactusScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              Get.back();
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
-                          ),
+                          AppBackButton(onTap: () => Get.back()),
                           AppTextStyle.lato4(
                             'Contact Us'.tr(),
                             Color(0xFFFBFCFE),
@@ -91,6 +100,7 @@ class ContactusScreen extends StatelessWidget {
                 child: Column(
                   spacing: 24,
                   children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                     AppTextformfiled(
                       validator: authController.requiredFieldValidator(
                         'Please fill out this field',
@@ -171,7 +181,6 @@ class ContactusScreen extends StatelessWidget {
                               backgroundColor: const Color(0xFF222B18),
                               onPressed: () {
                                 if (formKey.currentState!.validate()) {
-                                  log("Done................");
                                   settController.sendContactMessage(
                                     firstName: namecontroller.text,
                                     lastName: lastnamecontroller.text,

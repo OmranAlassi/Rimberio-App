@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:service_provider/common/widgets/app_press_scale.dart';
 import 'package:service_provider/core/const/app_color.dart';
 
 class AppElevatedbutton2 extends StatelessWidget {
@@ -15,20 +16,22 @@ class AppElevatedbutton2 extends StatelessWidget {
   final BorderRadiusGeometry borderRadius;
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        overlayColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        backgroundColor: AppColor.purple_50,
-        shape: RoundedRectangleBorder(
-          borderRadius: borderRadius,
-          side: BorderSide(color: AppColor.secondaryColor_400, width: 1),
+    return AppPressScale(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          overlayColor: const Color(0x26FF8C33),
+          shadowColor: Colors.transparent,
+          backgroundColor: AppColor.purple_50,
+          shape: RoundedRectangleBorder(
+            borderRadius: borderRadius,
+            side: BorderSide(color: AppColor.secondaryColor_400, width: 1),
+          ),
+          elevation: 0,
+          fixedSize: Size(width, 42),
         ),
-        elevation: 0,
-        fixedSize: Size(width, 42),
+        onPressed: onPressed,
+        child: child,
       ),
-      onPressed: onPressed,
-      child: child,
     );
   }
 }

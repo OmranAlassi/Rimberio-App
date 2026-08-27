@@ -15,13 +15,43 @@ import 'package:service_provider/common/widgets/app_phone_input_box.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/features/auth/data_layer/saved_login.dart';
 
-class LoginScreen extends StatelessWidget {
-  LoginScreen({super.key});
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController phonecontroller = TextEditingController();
   final TextEditingController passcontroller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final argument = Get.arguments;
+    final phone = loginPhoneInput(
+      argument is String && argument.trim().isNotEmpty
+          ? argument
+          : lastLoginPhone(),
+    );
+    if (phone.isNotEmpty) {
+      phonecontroller.text = phone;
+    }
+    clearSavedPasswords();
+  }
+
+  @override
+  void dispose() {
+    phonecontroller.dispose();
+    passcontroller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,6 +100,7 @@ class LoginScreen extends StatelessWidget {
                 key: formKey,
                 child: Column(
                   children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                     AppPhoneInputBox(
                       textInputAction: TextInputAction.next,
                       controller: phonecontroller,
@@ -236,6 +267,7 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    SizedBox(height: 80),
                   ],
                 ),
               ),

@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class PolicyModel {
   final int id;
   final String title;
@@ -13,9 +15,7 @@ class PolicyModel {
     );
   }
 
-  static List<PolicyModel> fromJsonList(Map<String, dynamic> json) {
-    List<PolicyModel> policies = [];
-    json['data'].forEach((e) => policies.add(PolicyModel.fromJson(e)));
-    return policies;
+  static List<PolicyModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, PolicyModel.fromJson);
   }
 }

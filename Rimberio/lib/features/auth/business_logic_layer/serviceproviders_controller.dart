@@ -1,10 +1,9 @@
-import 'dart:ui';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:get/get.dart' hide Trans;
+import 'package:service_provider/core/error/app_feedback.dart';
 import 'package:service_provider/features/auth/data_layer/services/serviceproviders_services.dart';
 
 class ServiceprovidersController extends GetxController {
-  ServiceprovidersServices _serviceprovidersServices =
+  final ServiceprovidersServices _serviceprovidersServices =
       ServiceprovidersServices();
   RxBool isLoading = false.obs;
 
@@ -28,7 +27,7 @@ class ServiceprovidersController extends GetxController {
   ) async {
     try {
       isLoading.value = true;
-      bool success = await _serviceprovidersServices.becomeABrovider(
+      final success = await _serviceprovidersServices.becomeABrovider(
         phone: phone,
         socialLinkphone: socialLinkphone,
         providerName: providerName,
@@ -48,22 +47,15 @@ class ServiceprovidersController extends GetxController {
       );
 
       if (success) {
-        isLoading.value = false;
-        Get.snackbar(
-          'Your information accepted'.tr(),
-          'you are now a provider'.tr(),
-          // ignore: deprecated_member_use
-          backgroundColor: Color(0xFF44C838).withOpacity(0.5),
+        AppFeedback.success(
+          'Your information accepted',
+          'you are now a provider',
         );
-      } else {}
+      }
     } catch (e) {
+      AppFeedback.error(e, title: 'Signup Failed');
+    } finally {
       isLoading.value = false;
-      Get.snackbar(
-        'Signup Failed'.tr(),
-        e.toString().tr(),
-        // ignore: deprecated_member_use
-        backgroundColor: Color(0XFFCF362E).withOpacity(0.5),
-      );
     }
   }
 }

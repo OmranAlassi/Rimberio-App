@@ -1,14 +1,12 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
-// ignore: unused_import
-import 'package:get/get_utils/src/extensions/internacionalization.dart'
-    hide Trans;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_searchfiled.dart';
+import 'package:service_provider/common/widgets/app_shimmer.dart';
 import 'package:service_provider/common/widgets/app_showmodalbottomsheet.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
@@ -17,6 +15,7 @@ import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
 // ignore: must_be_immutable
 class AllCategoryScreen extends StatelessWidget {
@@ -53,12 +52,7 @@ class AllCategoryScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              Get.back();
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
-                          ),
+                          AppBackButton(onTap: () => Get.back()),
                           AppTextStyle.lato4(
                             'All Categories'.tr(),
                             Color(0xFFFBFCFE),
@@ -82,10 +76,16 @@ class AllCategoryScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () => categoryController.loadCategories(
+              name: categoryController.searchController.text.isEmpty
+                  ? null
+                  : categoryController.searchController.text,
+            ),
             top: MediaQuery.of(context).size.height * 0.137,
             child: Column(
               spacing: 32,
               children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                 AppSearchfiled(
                   controller: categoryController.searchController,
                   onChanged: (value) {
@@ -217,8 +217,17 @@ class AllCategoryScreen extends StatelessWidget {
                   ),
                 ),
 
-                Obx(
-                  () => GridView.builder(
+                Obx(() {
+                  if (categoryController.isLoading.value) {
+                    return const ShimmerGrid(
+                      itemHeight: 96,
+                      count: 8,
+                      crossAxisCount: 4,
+                      crossAxisSpacing: 16,
+                      radius: 12,
+                    );
+                  }
+                  return GridView.builder(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
                     ),
@@ -250,8 +259,9 @@ class AllCategoryScreen extends StatelessWidget {
                         ],
                       );
                     },
-                  ),
-                ),
+                  );
+                }),
+                SizedBox(height: 80),
               ],
             ),
           ),

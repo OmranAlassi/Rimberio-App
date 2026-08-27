@@ -1,12 +1,12 @@
-// ignore_for_file: deprecated_member_use
+﻿// ignore_for_file: deprecated_member_use
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_searchfiled.dart';
+import 'package:service_provider/common/widgets/app_shimmer.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
@@ -15,6 +15,7 @@ import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
 import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
 import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
 class Offerlistpage extends StatelessWidget {
   Offerlistpage({super.key});
@@ -49,11 +50,8 @@ class Offerlistpage extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              homeController.selectedindex.value = 0;
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
+                          AppBackButton(
+                            onTap: () => homeController.backToPreviousTab(),
                           ),
                           AppTextStyle.lato4(
                             'Offers List'.tr(),
@@ -78,25 +76,31 @@ class Offerlistpage extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () => offersController.loadOffers(
+              name: offersController.searchController.text.isEmpty
+                  ? null
+                  : offersController.searchController.text,
+            ),
             top: MediaQuery.of(context).size.height * 0.160,
             child: Column(
               children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                 AppSearchfiled(
                   controller: offersController.searchController,
                   onChanged: (value) {
                     offersController.searchOffers(value);
                   },
                 ),
-                SizedBox(height: 24),
+
                 Obx(() {
                   if (offersController.isLoading.value) {
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 50),
-                        child: SpinKitRing(
-                          color: Color(0xFFE86500),
-                          lineWidth: 4,
-                        ),
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: ShimmerGrid(
+                        itemHeight: 201,
+                        count: 4,
+                        mainAxisSpacing: 31,
+                        radius: 4,
                       ),
                     );
                   }
@@ -129,12 +133,11 @@ class Offerlistpage extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           final targetProvider = providerController
-                              .providersList
-                              .firstWhere((p) => p.shopName == offer.shopName);
-
-                          providerController.selectedProvider.value =
-                              targetProvider;
-
+                              .findByShopName(offer.shopName);
+                          if (targetProvider == null) {
+                            return;
+                          }
+                          providerController.openDetails(targetProvider);
                           Get.toNamed(RoutingManager.providerdetailScr);
                         },
                         child: Container(
@@ -204,6 +207,7 @@ class Offerlistpage extends StatelessWidget {
                     },
                   );
                 }),
+                SizedBox(height: 80),
               ],
             ),
           ),

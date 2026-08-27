@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,12 +13,20 @@ import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
+import 'package:service_provider/core/error/app_exception.dart';
+import 'package:service_provider/core/error/app_feedback.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-// ignore: must_be_immutable
-class RegisterScr extends StatelessWidget {
-  RegisterScr({super.key, this.phone});
+class RegisterScr extends StatefulWidget {
+  const RegisterScr({super.key, this.phone});
+  final String? phone;
 
+  @override
+  State<RegisterScr> createState() => _RegisterScrState();
+}
+
+class _RegisterScrState extends State<RegisterScr> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController phonecontroller = TextEditingController();
@@ -26,9 +34,26 @@ class RegisterScr extends StatelessWidget {
   final TextEditingController lastnamecontroller = TextEditingController();
   final TextEditingController passcontroller = TextEditingController();
   final TextEditingController passcontroller2 = TextEditingController();
-  final String? phone;
   int selectedStateId = 1;
   int selectedCityId = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.phone != null && widget.phone!.isNotEmpty) {
+      phonecontroller.text = widget.phone!;
+    }
+  }
+
+  @override
+  void dispose() {
+    phonecontroller.dispose();
+    namecontroller.dispose();
+    lastnamecontroller.dispose();
+    passcontroller.dispose();
+    passcontroller2.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,11 +77,9 @@ class RegisterScr extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
-                        child: SvgPicture.asset(AppIcon.frame),
+                      AppBackButton(
+                        onTap: () => Get.back(),
+                        icon: AppIcon.frame,
                       ),
                       AppTextStyle.cairo2(
                         'Sign up to create account'.tr(),
@@ -72,6 +95,7 @@ class RegisterScr extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () => authController.loadStates(),
             top: MediaQuery.of(context).size.height * 0.253,
             child: Obx(() {
               return Padding(
@@ -81,6 +105,7 @@ class RegisterScr extends StatelessWidget {
                   child: Column(
                     spacing: 24,
                     children: [
+                       SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -378,15 +403,10 @@ class RegisterScr extends StatelessWidget {
                                         passcontroller2.text,
                                       );
                                     } else {
-                                      Get.snackbar(
-                                        'Error'.tr(),
-                                        'please Accept the terms & policies'
-                                            .tr()
-                                            .tr(),
-                                        backgroundColor: Color(
-                                          0XFFCF362E,
-                                          // ignore: deprecated_member_use
-                                        ).withOpacity(0.5),
+                                      AppFeedback.error(
+                                        AppException.local(
+                                          'please Accept the terms & policies',
+                                        ),
                                       );
                                     }
                                   }
@@ -394,6 +414,7 @@ class RegisterScr extends StatelessWidget {
                                 title: 'Sign Up'.tr(),
                               );
                       }),
+                       SizedBox(height: 80),
                     ],
                   ),
                 ),

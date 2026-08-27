@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -17,11 +17,16 @@ import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/auth/business_logic_layer/serviceproviders_controller.dart';
 import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-// ignore: must_be_immutable
-class ProviderScreen extends StatelessWidget {
-  ProviderScreen({super.key});
+class ProviderScreen extends StatefulWidget {
+  const ProviderScreen({super.key});
 
+  @override
+  State<ProviderScreen> createState() => _ProviderScreenState();
+}
+
+class _ProviderScreenState extends State<ProviderScreen> {
   final AuthController authController = Get.put(AuthController());
   final ServiceprovidersController providerController = Get.put(
     ServiceprovidersController(),
@@ -39,6 +44,21 @@ class ProviderScreen extends StatelessWidget {
   int selectedCityId = 1;
   int selectedCategory = 1;
   int selectedSubCategory = 1;
+
+  @override
+  void dispose() {
+    namecontroller.dispose();
+    shopnamecontroller.dispose();
+    discriptioncontroller.dispose();
+    phonecontroller.dispose();
+    wlinkcontroller.dispose();
+    inlinkcontroller.dispose();
+    faclinkcontroller.dispose();
+    if (Get.isRegistered<ServiceprovidersController>()) {
+      Get.delete<ServiceprovidersController>();
+    }
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,11 +82,9 @@ class ProviderScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
-                        child: SvgPicture.asset(AppIcon.frame),
+                      AppBackButton(
+                        onTap: () => Get.back(),
+                        icon: AppIcon.frame,
                       ),
 
                       AppTextStyle.cairo2(
@@ -85,6 +103,12 @@ class ProviderScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () async {
+              await Future.wait([
+                authController.loadStates(),
+                categoryController.loadCategories(),
+              ]);
+            },
             top: MediaQuery.of(context).size.height * 0.253,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -93,6 +117,7 @@ class ProviderScreen extends StatelessWidget {
                 child: Column(
                   spacing: 24,
                   children: [
+                     SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                     Obx(
                       () => Container(
                         height: 94,

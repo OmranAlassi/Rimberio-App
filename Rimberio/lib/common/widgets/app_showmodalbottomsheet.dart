@@ -12,7 +12,6 @@ import 'package:service_provider/features/auth/business_logic_layer/auth_control
 import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
 import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
 
-// ignore: must_be_immutable
 class AppShowmodalbottomsheet extends StatelessWidget {
   AppShowmodalbottomsheet({
     super.key,
@@ -22,22 +21,39 @@ class AppShowmodalbottomsheet extends StatelessWidget {
     required this.height,
     this.widget3,
     this.widget4,
+    this.onReset,
+    this.onOpen,
   });
   final AuthController authController = Get.put(AuthController());
   final HomeController homeController = Get.put(HomeController());
-  // final Widget child;
+  final ProviderController providerController = Get.put(ProviderController());
   final Widget? widget;
   final Widget? widget2;
   final double height;
   final Widget? widget3;
   final Widget? widget4;
   final void Function() onPressed;
-  int selectedStateId = 1;
+  final void Function()? onReset;
+  final void Function()? onOpen;
+
+  String? _optionalValidator(String? value) => null;
+
+  TextStyle get _itemStyle => GoogleFonts.poppins(
+    color: const Color(0xFF222B18),
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 0.18,
+  );
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: () {
+        if (onOpen != null) {
+          onOpen!();
+        } else {
+          providerController.beginFilterDraft();
+        }
         Get.bottomSheet(
           isScrollControlled: true,
           useRootNavigator: true,
@@ -45,7 +61,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
           Container(
             height: height,
             width: MediaQuery.of(context).size.width,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(40),
@@ -57,7 +73,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
               child: Column(
                 spacing: 5,
                 children: [
-                  SizedBox(height: 15),
+                  const SizedBox(height: 15),
                   Row(
                     spacing: 10,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -66,7 +82,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                         onPressed: () {
                           Get.back();
                         },
-                        icon: Icon(
+                        icon: const Icon(
                           size: 30,
                           Icons.close,
                           color: Color(0XFFB0B0B0),
@@ -74,7 +90,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       ),
                       AppTextStyle.lato4('Filters'.tr(), Color(0xFF000000), 22),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: onReset,
                         child: AppTextStyle.lato2(
                           'Reset'.tr(),
                           AppColor.secondaryColor_400,
@@ -82,17 +98,16 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  widget3 ?? SizedBox(height: 0),
-                  widget ?? SizedBox(height: 0),
-                  widget2 ?? SizedBox(height: 0),
-                  widget4 ?? SizedBox(height: 0),
+                  widget3 ?? const SizedBox(height: 0),
+                  widget ?? const SizedBox(height: 0),
+                  widget2 ?? const SizedBox(height: 0),
+                  widget4 ?? const SizedBox(height: 0),
                   Row(
                     spacing: 16,
                     children: [
                       Expanded(
                         child: AppTextStyle.lato2('State'.tr(), Colors.black),
                       ),
-
                       Expanded(
                         child: AppTextStyle.lato2('City'.tr(), Colors.black),
                       ),
@@ -104,32 +119,26 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       Obx(
                         () => AppDropdownbuttonfiled(
                           onTap: () {},
+                          initialValue: providerController.draftStateId.value > 0
+                              ? providerController.draftStateId.value.toString()
+                              : null,
                           items: authController.states.map((item) {
                             return DropdownMenuItem<String>(
                               value: item.stateId.toString(),
                               child: Text(
                                 item.stateName.removeAllWhitespace,
-                                style: GoogleFonts.poppins(
-                                  color: const Color(0xFF222B18),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  height: 0.18,
-                                ),
+                                style: _itemStyle,
                               ),
                             );
                           }).toList(),
                           icon: Padding(
-                            padding: EdgeInsetsGeometry.symmetric(
-                              horizontal: 8,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Icon(
                               Icons.keyboard_arrow_down,
                               color: AppColor.secondaryColor_400,
                             ),
                           ),
-                          validator: authController.requiredFieldValidator(
-                            'Please select a state',
-                          ),
+                          validator: _optionalValidator,
                           prefixIcon: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 11),
                             child: SvgPicture.asset(AppIcon.state),
@@ -140,27 +149,24 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                           width: MediaQuery.of(context).size.width * 0.44,
                           onChanged: (value) {
                             if (value != null) {
-                              final ProviderController providerController =
-                                  Get.find<ProviderController>();
-                              providerController.selectedStateId = RxInt(
-                                int.parse(value),
-                              );
-                              authController.loadCities(int.parse(value));
+                              providerController.setDraftState(int.parse(value));
                             }
                           },
                         ),
                       ),
-
                       Obx(() {
                         final loadingCities =
                             authController.isLoadingCities.value;
+                        final stateId = providerController.draftStateId.value;
                         return AbsorbPointer(
                           absorbing: loadingCities,
                           child: AppDropdownbuttonfiled(
-                            key: ValueKey(
-                              'city_${selectedStateId}_$loadingCities',
-                            ),
-
+                            key: ValueKey('city_${stateId}_$loadingCities'),
+                            initialValue:
+                                providerController.draftCityId.value > 0
+                                ? providerController.draftCityId.value
+                                      .toString()
+                                : null,
                             items: loadingCities
                                 ? <DropdownMenuItem<String>>[]
                                 : authController.cities.map((item) {
@@ -168,16 +174,10 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                                       value: item.cityId.toString(),
                                       child: Text(
                                         item.cityName,
-                                        style: GoogleFonts.poppins(
-                                          color: const Color(0xFF222B18),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          height: 0.18,
-                                        ),
+                                        style: _itemStyle,
                                       ),
                                     );
                                   }).toList(),
-
                             icon: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -196,10 +196,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                                       color: AppColor.secondaryColor_400,
                                     ),
                             ),
-
-                            validator: authController.requiredFieldValidator(
-                              'Please select a city',
-                            ),
+                            validator: _optionalValidator,
                             prefixIcon: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               child: SvgPicture.asset(AppIcon.building),
@@ -208,14 +205,10 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                             height: MediaQuery.of(context).size.height * 0.052,
                             width: MediaQuery.of(context).size.width * 0.44,
-
                             onTap: () {},
-
                             onChanged: (value) {
                               if (value != null) {
-                                final ProviderController providerController =
-                                    Get.find<ProviderController>();
-                                providerController.selectedCityId = RxInt(
+                                providerController.setDraftCity(
                                   int.parse(value),
                                 );
                               }
@@ -225,55 +218,53 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       }),
                     ],
                   ),
-
-                  SizedBox(height: 9),
+                  const SizedBox(height: 9),
                   Row(
-                    children: [AppTextStyle.lato2('Tags'.tr(), Colors.black)],
+                    children: [
+                      AppTextStyle.lato2('Tags'.tr(), Colors.black),
+                    ],
                   ),
-                  //-------------------------------------------------
-                  AppDropdownbuttonfiled(
-                    items: homeController.tags.map((item) {
-                      return DropdownMenuItem<String>(
-                        value: item.name.toString(),
-                        child: Text(
-                          item.name.toString(),
-                          style: GoogleFonts.poppins(
-                            color: const Color(0xFF222B18),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            height: 0.18,
-                            letterSpacing: 3,
-                          ),
+                  Obx(() {
+                    final tags = homeController.tags.toList();
+                    return AppDropdownbuttonfiled(
+                      key: ValueKey('tag_${tags.length}'),
+                      initialValue: providerController.draftTag.value.isNotEmpty
+                          ? providerController.draftTag.value
+                          : null,
+                      items: tags.map((item) {
+                        return DropdownMenuItem<String>(
+                          value: item.name.toString(),
+                          child: Text(item.name.toString(), style: _itemStyle),
+                        );
+                      }).toList(),
+                      icon: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          color: AppColor.secondaryColor_400,
                         ),
-                      );
-                    }).toList(),
-                    icon: Padding(
-                      padding: EdgeInsetsGeometry.symmetric(horizontal: 8),
-                      child: Icon(
-                        Icons.keyboard_arrow_down,
-                        color: AppColor.secondaryColor_400,
                       ),
+                      validator: _optionalValidator,
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        child: SvgPicture.asset(AppIcon.tags),
+                      ),
+                      hintText: 'None'.tr(),
+                      borderRadius: BorderRadius.circular(4),
+                      height: 47,
+                      width: MediaQuery.of(context).size.width * 0.99,
+                      onChanged: (value) {
+                        providerController.setDraftTag(value ?? '');
+                      },
+                    );
+                  }),
+                  const SizedBox(height: 24),
+                  Obx(
+                    () => AppElevatedbutton(
+                      backgroundColor: AppColor.green_500,
+                      onPressed: onPressed,
+                      title: providerController.applyFiltersTitle,
                     ),
-                    validator: authController.requiredFieldValidator(
-                      'Please select a Tags'.tr(),
-                    ),
-                    prefixIcon: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 11),
-                      child: SvgPicture.asset(AppIcon.tags),
-                    ),
-                    hintText: 'None'.tr(),
-                    borderRadius: BorderRadius.circular(4),
-                    height: 47,
-                    width: MediaQuery.of(context).size.width * 0.99,
-                    onChanged: (value) {
-                      homeController.loadTags();
-                    },
-                  ),
-                  SizedBox(height: 24),
-                  AppElevatedbutton(
-                    backgroundColor: AppColor.green_500,
-                    onPressed: onPressed,
-                    title: 'Apply Filters (2)'.tr(),
                   ),
                 ],
               ),

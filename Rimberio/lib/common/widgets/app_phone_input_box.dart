@@ -11,14 +11,17 @@ class AppPhoneInputBox extends StatelessWidget {
     required this.controller,
     required this.validator,
     required this.textInputAction,
+    this.readOnly = false,
   });
   final TextInputAction textInputAction;
   final TextEditingController controller;
   final String? Function(String?) validator;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
     return FormField<String>(
+      initialValue: controller.text,
       validator: validator,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       builder: (field) {
@@ -30,11 +33,16 @@ class AppPhoneInputBox extends StatelessWidget {
               controller: controller,
               textInputAction: textInputAction,
               keyboardType: TextInputType.phone,
+              readOnly: readOnly,
+              canRequestFocus: !readOnly,
               onChanged: (val) => field.didChange(val),
               cursorHeight: 24,
               cursorErrorColor: AppColor.secondaryColor_400,
               cursorColor: AppColor.secondaryColor_400,
-              style: const TextStyle(fontSize: 12),
+              style: TextStyle(
+                fontSize: 12,
+                color: readOnly ? AppColor.gray3 : null,
+              ),
               decoration: InputDecoration(
                 counterText: '',
                 enabledBorder: OutlineInputBorder(
@@ -59,13 +67,17 @@ class AppPhoneInputBox extends StatelessWidget {
                     SvgPicture.asset(
                       AppIcon.call,
                       // ignore: deprecated_member_use
-                      color: AppColor.secondaryColor_400,
+                      color: readOnly
+                          ? AppColor.gray3
+                          : AppColor.secondaryColor_400,
                     ),
                     const SizedBox(width: 5),
                     Text(
                       '+963'.tr(),
                       style: GoogleFonts.lato(
-                        color: const Color(0xFFFF6F00),
+                        color: readOnly
+                            ? AppColor.gray3
+                            : const Color(0xFFFF6F00),
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
                         height: 1.4,

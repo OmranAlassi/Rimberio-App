@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -11,14 +11,30 @@ import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-class ChangepasswordScreen extends StatelessWidget {
-  ChangepasswordScreen({super.key});
+class ChangepasswordScreen extends StatefulWidget {
+  const ChangepasswordScreen({super.key});
+
+  @override
+  State<ChangepasswordScreen> createState() => _ChangepasswordScreenState();
+}
+
+class _ChangepasswordScreenState extends State<ChangepasswordScreen> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController oldPasscontroller = TextEditingController();
   final TextEditingController newPasscontroller = TextEditingController();
   final TextEditingController confPasscontroller = TextEditingController();
+
+  @override
+  void dispose() {
+    oldPasscontroller.dispose();
+    newPasscontroller.dispose();
+    confPasscontroller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,11 +59,9 @@ class ChangepasswordScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 16),
-                      InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
-                        child: SvgPicture.asset(AppIcon.frame),
+                      AppBackButton(
+                        onTap: () => Get.back(),
+                        icon: AppIcon.frame,
                       ),
                       AppTextStyle.cairo2(
                         'Change Password'.tr(),
@@ -77,6 +91,9 @@ class ChangepasswordScreen extends StatelessWidget {
                   child: Column(
                     spacing: 32,
                     children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.01,
+                      ),
                       AppTextformfiled(
                         borderRadius: BorderRadius.circular(7),
                         validator: authController.requiredFieldValidator(
@@ -224,6 +241,7 @@ class ChangepasswordScreen extends StatelessWidget {
                                 title: 'Reset Password'.tr(),
                               );
                       }),
+                      SizedBox(height: 80),
                     ],
                   ),
                 ),

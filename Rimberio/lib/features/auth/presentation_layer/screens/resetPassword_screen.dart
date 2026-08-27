@@ -1,4 +1,4 @@
-// ignore_for_file: file_names
+﻿// ignore_for_file: file_names
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -13,15 +13,29 @@ import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-// ignore: must_be_immutable
-class ResetpasswordScreen extends StatelessWidget {
-  ResetpasswordScreen({super.key, required this.phone});
+class ResetpasswordScreen extends StatefulWidget {
+  const ResetpasswordScreen({super.key, required this.phone});
   final String phone;
+
+  @override
+  State<ResetpasswordScreen> createState() => _ResetpasswordScreenState();
+}
+
+class _ResetpasswordScreenState extends State<ResetpasswordScreen> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController passcontroller = TextEditingController();
   final TextEditingController passcontroller2 = TextEditingController();
+
+  @override
+  void dispose() {
+    passcontroller.dispose();
+    passcontroller2.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,11 +60,9 @@ class ResetpasswordScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 16),
-                      InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
-                        child: SvgPicture.asset(AppIcon.frame),
+                      AppBackButton(
+                        onTap: () => Get.back(),
+                        icon: AppIcon.frame,
                       ),
                       AppTextStyle.cairo2(
                         'Reset Password'.tr(),
@@ -80,6 +92,9 @@ class ResetpasswordScreen extends StatelessWidget {
                   child: Column(
                     spacing: 32,
                     children: [
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.01,
+                      ),
                       AppTextformfiled(
                         borderRadius: BorderRadius.circular(7),
                         validator: authController.validatePassword(),
@@ -176,7 +191,7 @@ class ResetpasswordScreen extends StatelessWidget {
                                 onPressed: () {
                                   if (formKey.currentState!.validate()) {
                                     authController.resetpassword(
-                                      phone,
+                                      widget.phone,
                                       passcontroller.text,
                                       passcontroller2.text,
                                     );

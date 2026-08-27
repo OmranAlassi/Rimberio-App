@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class SliderModel {
   final int id;
   final String title;
@@ -13,9 +15,7 @@ class SliderModel {
     );
   }
 
-  static List<SliderModel> fromJsonList(Map<String, dynamic> json) {
-    List<SliderModel> sliders = [];
-    json['data'].forEach((e) => sliders.add(SliderModel.fromJson(e)));
-    return sliders;
+  static List<SliderModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, SliderModel.fromJson);
   }
 }

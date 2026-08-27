@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:service_provider/common/widgets/app_press_scale.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 
 // ignore: must_be_immutable
@@ -14,19 +15,21 @@ class AppElevatedbutton extends StatelessWidget {
   Color? backgroundColor;
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        overlayColor: Colors.transparent,
-        shadowColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(7),
+    return AppPressScale(
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          overlayColor: const Color(0x26FF8C33),
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(7),
+          ),
+          fixedSize: Size(MediaQuery.of(context).size.width * 0.99, 42),
+          backgroundColor: backgroundColor,
         ),
-        fixedSize: Size(MediaQuery.of(context).size.width * 0.99, 42),
-        backgroundColor: backgroundColor,
+        onPressed: onPressed,
+        child: AppTextStyle.lato2(title, Color(0xFFFFFFFF)),
       ),
-      onPressed: onPressed,
-      child: AppTextStyle.lato2(title, Color(0xFFFFFFFF)),
     );
   }
 }

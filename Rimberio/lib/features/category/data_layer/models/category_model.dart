@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class CategoryModel {
   final int id;
   final String name;
@@ -20,9 +22,7 @@ class CategoryModel {
     );
   }
 
-  static List<CategoryModel> fromJsonList(Map<String, dynamic> json) {
-    List<CategoryModel> categories = [];
-    json['data'].forEach((e) => categories.add(CategoryModel.fromJson(e)));
-    return categories;
+  static List<CategoryModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, CategoryModel.fromJson);
   }
 }

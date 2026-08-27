@@ -1,137 +1,74 @@
 import 'dart:io';
+
 import 'package:dio/dio.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:get/get.dart' hide Trans, Response, MultipartFile, FormData;
 import 'package:get_storage/get_storage.dart';
+import 'package:service_provider/core/error/app_exception.dart';
+import 'package:service_provider/core/network/api_client.dart';
 import 'package:service_provider/features/auth/data_layer/models/city_model.dart';
 import 'package:service_provider/features/auth/data_layer/models/state_model.dart';
 import 'package:service_provider/features/auth/data_layer/models/user_model.dart';
 
 class AuthService {
-  Dio dio = Dio();
+  final Dio _dio = ApiClient.instance;
   final box = GetStorage();
-  final String baseUrl = 'http://94.72.98.154:8085/api';
 
-  // -----------------LogIn-----------------//
-  Future<bool> login({required String phone, required String password}) async {
-    try {
-      Response response = await dio.post(
-        '$baseUrl/auth/login',
+  Future<bool> login({required String phone, required String password}) {
+    return ApiClient.run(() async {
+      final response = await _dio.post(
+        '/auth/login',
         data: {'phone': phone, 'password': password},
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
       );
-      if (response.statusCode == 200) {
-        final token = response.data["data"]["token"];
-        // print("Token: " + response.data['data']['token']);
-        final userData = response.data["data"]["user"];
-
-        box.write('token', token);
-        box.write('user_info', userData);
-        return true;
-      } else {
-        throw response.data['message'.tr()] ?? 'Login Failed'.tr();
+      ApiClient.ensureSuccess(response, 'Login Failed');
+      final payload = _mapData(response.data);
+      if (payload == null) {
+        throw AppException.fromBody(response.data, 'Login Failed');
       }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()];
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      _storeSession(payload, phone: phone);
+      return true;
+    });
   }
 
-  // -----------------OTP-----------------//
   Future<bool> otp({
     required String phone,
     required String code,
     required int forVerifiyAccount,
-  }) async {
-    try {
-      Response response = await dio.post(
-        'http://94.72.98.154:8085/api/auth/verify-code',
+  }) {
+    return ApiClient.run(() async {
+      final response = await _dio.post(
+        '/auth/verify-code',
         data: {
-          "phone": phone,
-          "code": code,
-          "for_verifiy_account": forVerifiyAccount,
+          'phone': phone,
+          'code': code,
+          'for_verifiy_account': forVerifiyAccount,
         },
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
       );
-      if (response.statusCode == 200) {
-        final token = response.data["data"]["token"];
-        // print("Token: " + response.data['data']['token']);
-        final userData = response.data["data"]["user"];
-        box.write('token', token);
-        box.write('user_info', userData);
-        return true;
-      } else {
-        return false;
+      ApiClient.ensureSuccess(response, 'Login Failed');
+      final payload = _mapData(response.data);
+      if (payload == null) {
+        throw AppException.fromBody(response.data, 'Login Failed');
       }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()];
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      _storeSession(payload, phone: phone);
+      return true;
+    });
   }
 
-  // -----------------Register-----------------//
-  Future<List<CityModel>> getCities(int stateId) async {
-    try {
-      final response = await dio.get(
-        '$baseUrl/cities',
+  Future<List<CityModel>> getCities(int stateId) {
+    return ApiClient.run(() async {
+      final response = await _dio.get(
+        '/cities',
         queryParameters: {'state_id': stateId},
-        //------------
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
       );
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        return CityModel.fromJsonList(response.data);
-      } else {
-        throw response.data['message'.tr()] ?? 'Failed to load categories'.tr();
-      }
-    } catch (e) {
-      throw 'Error: $e'.tr();
-    }
+      ApiClient.ensureSuccess(response, 'Failed to load cities');
+      return CityModel.fromJsonList(response.data);
+    });
   }
 
-  Future<List<StateModel>> getStates() async {
-    try {
-      final response = await dio.get(
-        '$baseUrl/states',
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
-      );
-      if (response.statusCode == 200 && response.data['success'] == true) {
-        return StateModel.fromJsonList(response.data);
-      } else {
-        throw response.data['message'.tr()] ?? 'Failed to load categories'.tr();
-      }
-    } catch (e) {
-      throw 'Error: $e'.tr();
-    }
+  Future<List<StateModel>> getStates() {
+    return ApiClient.run(() async {
+      final response = await _dio.get('/states');
+      ApiClient.ensureSuccess(response, 'Failed to load states');
+      return StateModel.fromJsonList(response.data);
+    });
   }
 
   Future<bool> signup({
@@ -142,230 +79,161 @@ class AuthService {
     required String passwordconfirmation,
     required int stateId,
     required int cityid,
-  }) async {
-    try {
-      Response response = await dio.post(
-        '$baseUrl/auth/register',
+  }) {
+    return ApiClient.run(() async {
+      final response = await _dio.post(
+        '/auth/register',
         data: {
-          "first_name": firstname,
-          "last_name": lastname,
-          "phone": phone,
-          "password": password,
-          "password_confirmation": passwordconfirmation,
-          "city_id": cityid,
+          'first_name': firstname,
+          'last_name': lastname,
+          'phone': phone,
+          'password': password,
+          'password_confirmation': passwordconfirmation,
+          'city_id': cityid,
           'state_id': stateId,
         },
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
       );
-      if (response.statusCode == 200) {
-        return true;
-      } else {
-        return false;
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()];
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      ApiClient.ensureSuccess(response, 'Signup Failed');
+      return true;
+    });
   }
 
-  //----------------ForgotPassword------------------//
-  Future<bool> forgotPassword({required String phone}) async {
-    try {
-      Response response = await dio.post(
-        '$baseUrl/auth/forget-password',
-        data: {"phone": phone},
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
+  Future<bool> forgotPassword({required String phone}) {
+    return ApiClient.run(() async {
+      final response = await _dio.post(
+        '/auth/forget-password',
+        data: {'phone': phone},
       );
-      if (response.statusCode == 200) {
-        return true;
-      } else {
-        return false;
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()];
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      ApiClient.ensureSuccess(response, 'Something went wrong');
+      return true;
+    });
   }
 
-  //----------------Resetpassword------------------//
   Future<bool> resetpassword({
     required String phone,
     required String password,
     required String passwordconfirmation,
-  }) async {
-    try {
-      Response response = await dio.post(
-        '$baseUrl/auth/reset-password',
+  }) {
+    return ApiClient.run(() async {
+      final response = await _dio.post(
+        '/auth/reset-password',
         data: {
-          "phone": phone,
-          "code": 1111,
-          "password": password,
-          "password_confirmation": passwordconfirmation,
+          'phone': phone,
+          'code': 1111,
+          'password': password,
+          'password_confirmation': passwordconfirmation,
         },
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
       );
-      if (response.statusCode == 200) {
-        return true;
-      } else {
-        return false;
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()];
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      ApiClient.ensureSuccess(response, 'Something went wrong');
+      return true;
+    });
   }
 
-  //--------------------------updateProfile-------------------------//
   Future<User?> updateProfile({
     required String firstName,
     required String lastName,
-    required int cityid,
+    int? cityid,
     File? imageFile,
-  }) async {
-    try {
-      String? token = box.read('token');
-
-      Map<String, dynamic> dataMap = {
-        "first_name": firstName,
-        "last_name": lastName,
-        "city_id": cityid,
-      };
-
+  }) {
+    return ApiClient.run(() async {
+      final dataMap = <String, dynamic>{};
+      if (firstName.isNotEmpty) {
+        dataMap['first_name'] = firstName;
+      }
+      if (lastName.isNotEmpty) {
+        dataMap['last_name'] = lastName;
+      }
+      if (cityid != null) {
+        dataMap['city_id'] = cityid;
+      }
       if (imageFile != null) {
-        dataMap["image"] = await MultipartFile.fromFile(
+        final fileName = 'avatar_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        dataMap['image'] = await MultipartFile.fromFile(
           imageFile.path,
-          filename: imageFile.path.split('/').last,
+          filename: fileName,
+          contentType: MultipartFile.lookupMediaType(fileName),
         );
       }
 
-      FormData formData = FormData.fromMap(dataMap);
-
-      Response response = await dio.post(
-        '$baseUrl/auth/update-profile',
-        data: formData,
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': 'Bearer $token',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
+      final response = await _dio.post(
+        '/auth/update-profile',
+        data: FormData.fromMap(dataMap),
       );
-
-      if (response.statusCode == 200) {
-        return User.fromJson(response.data['data']);
-      } else {
-        return null;
+      ApiClient.ensureSuccess(response, 'Something went wrong');
+      final data = response.data['data'];
+      if (data == null) {
+        throw AppException.local('Something went wrong');
       }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()] ?? 'Something went wrong'.tr();
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
-    }
+      final raw = Map<String, dynamic>.from(data['user'] ?? data);
+      final user = User.fromJson(raw);
+      raw['image'] = user.image;
+      box.write('user_info', raw);
+      return user;
+    });
   }
 
   Future<bool> logout() async {
     try {
-      String? token = box.read('token');
-      Response response = await dio.delete(
-        '$baseUrl/auth/logout',
-        data: {},
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': 'Bearer $token',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
-      );
-      if (response.statusCode == 200) {
-        await box.remove('token');
-        return true;
-      } else {
-        return false;
+      final token = box.read('token');
+      if (token != null && token.toString().isNotEmpty) {
+        await _dio.delete('/auth/logout', data: {});
       }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()] ?? 'Something went wrong'.tr();
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
+    } catch (_) {
+      // Still clear the local session so the user is not stuck logged in
     }
+    await box.remove('token');
+    await box.remove('user_info');
+    return true;
   }
 
-  //----------------------changePassword--------------------------//
   Future<bool> changePassword({
     required String oldPassword,
     required String newPassword,
     required String newPasswordconfirmation,
-  }) async {
-    try {
-      String? token = box.read('token');
-      Response response = await dio.post(
-        '$baseUrl/auth/change-password',
-        data: {
-          "old_password": oldPassword,
-          "new_password": newPassword,
-          "new_password_confirmation": newPasswordconfirmation,
-        },
-        options: Options(
-          headers: {
-            'Accept': 'application/json',
-            'Authorization': 'Bearer $token',
-            'Accept-Language': Get.context?.locale.languageCode ?? 'en',
-          },
-        ),
-      );
+    String? phone,
+  }) {
+    return ApiClient.run(() async {
+      final data = <String, dynamic>{
+        'old_password': oldPassword,
+        'new_password': newPassword,
+        'new_password_confirmation': newPasswordconfirmation,
+      };
+      if (phone != null && phone.trim().isNotEmpty) {
+        data['phone'] = phone.trim();
+      }
+      final response = await _dio.post('/auth/change-password', data: data);
+      ApiClient.ensureSuccess(response, 'Unauthenticated');
+      final payload = _mapData(response.data);
+      final token = payload?['token'];
+      if (token != null && token.toString().isNotEmpty) {
+        box.write('token', token.toString());
+      }
+      return true;
+    });
+  }
 
-      if (response.statusCode == 200) {
-        return true;
-      } else {
-        return false;
-      }
-    } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.connectionError) {
-        throw 'Connection error, Please check your internet'.tr();
-      }
-      throw e.response?.data["message".tr()] ?? 'Something went wrong'.tr();
-    } catch (e) {
-      throw 'Unexpected error: $e'.tr();
+  Map<String, dynamic>? _mapData(dynamic body) {
+    if (body is! Map) {
+      return null;
     }
+    final data = body['data'];
+    if (data is! Map) {
+      return null;
+    }
+    return Map<String, dynamic>.from(data);
+  }
+
+  void _storeSession(Map<String, dynamic> payload, {required String phone}) {
+    box.write('token', payload['token']);
+    final user = payload['user'];
+    if (user is Map) {
+      final map = Map<String, dynamic>.from(user);
+      if (map['phone'] == null || map['phone'].toString().trim().isEmpty) {
+        map['phone'] = phone;
+      }
+      box.write('user_info', map);
+      return;
+    }
+    box.write('user_info', user);
   }
 }

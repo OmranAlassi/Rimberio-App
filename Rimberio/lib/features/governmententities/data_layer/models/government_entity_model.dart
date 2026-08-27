@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class GovernmentEntityModel {
   final int id;
   final String name;
@@ -16,18 +18,17 @@ class GovernmentEntityModel {
       id: json['id'],
       name: json['name'],
       svgImage: json['svg_image'],
-      socialLinks: (json['socialLinks'] as List)
-          .map((i) => SocialLink.fromJson(i))
-          .toList(),
+      socialLinks: json['socialLinks'] is List
+          ? (json['socialLinks'] as List)
+                .whereType<Map>()
+                .map((item) => SocialLink.fromJson(Map<String, dynamic>.from(item)))
+                .toList()
+          : const [],
     );
   }
 
-  static List<GovernmentEntityModel> fromJsonList(Map<String, dynamic> json) {
-    List<GovernmentEntityModel> entities = [];
-    json['data'].forEach(
-      (e) => entities.add(GovernmentEntityModel.fromJson(e)),
-    );
-    return entities;
+  static List<GovernmentEntityModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, GovernmentEntityModel.fromJson);
   }
 }
 
@@ -53,9 +54,13 @@ class SocialLink {
     );
   }
 
-  static List<SocialLink> fromJsonList(Map<String, dynamic> json) {
-    List<SocialLink> links = [];
-    json['socialLinks'].forEach((e) => links.add(SocialLink.fromJson(e)));
-    return links;
+  static List<SocialLink> fromJsonList(dynamic json) {
+    if (json is! Map || json['socialLinks'] is! List) {
+      return const [];
+    }
+    return [
+      for (final item in json['socialLinks'] as List)
+        if (item is Map) SocialLink.fromJson(Map<String, dynamic>.from(item)),
+    ];
   }
 }

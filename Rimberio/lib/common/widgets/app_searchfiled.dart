@@ -35,10 +35,7 @@ class AppSearchfiled extends StatelessWidget {
         keyboardType: TextInputType.text,
         decoration: InputDecoration(
           prefixIcon: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 12.5,
-              horizontal: 16,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 12.5, horizontal: 16),
             child: SvgPicture.asset(AppIcon.ser),
           ),
           suffixIcon: suffixIcon,

@@ -79,7 +79,6 @@ class AppTextformfiled extends StatelessWidget {
                       'assets/icons/exclamation (2) 1.svg',
                       height: 16,
                     ),
-                  
                     SizedBox(width: 5),
                     Text(
                       field.errorText!,

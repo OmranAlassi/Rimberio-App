@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'dart:ui';
-import 'package:easy_localization/easy_localization.dart';
+
 import 'package:get/get.dart' hide Trans;
+import 'package:service_provider/core/error/app_feedback.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
+import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
 
 class OtpController extends GetxController {
@@ -22,29 +23,22 @@ class OtpController extends GetxController {
   Future<void> otp(String phone, String otp, int forVerifiyAccount) async {
     try {
       isLoading.value = true;
-      bool success = await _authService.otp(
+      final success = await _authService.otp(
         phone: phone,
         code: otp,
         forVerifiyAccount: forVerifiyAccount,
       );
       if (success) {
-        isLoading.value = false;
-        Get.snackbar(
-          'Login successfuly'.tr(),
-          'Welcome!'.tr(),
-          // ignore: deprecated_member_use
-          backgroundColor: Color(0xFF44C838).withOpacity(0.5),
-        );
-        Get.offNamed(RoutingManager.superHome);
-      } else {}
+        if (Get.isRegistered<AuthController>()) {
+          Get.find<AuthController>().loadUserData(phone: phone);
+        }
+        AppFeedback.success('Login successfuly', 'Welcome!');
+        Get.offAllNamed(RoutingManager.superHome);
+      }
     } catch (e) {
+      AppFeedback.error(e, title: 'Login Failed');
+    } finally {
       isLoading.value = false;
-      Get.snackbar(
-        'Login Failed'.tr(),
-        e.toString().tr(),
-        // ignore: deprecated_member_use
-        backgroundColor: Color(0XFFCF362E).withOpacity(0.5),
-      );
     }
   }
 
@@ -72,39 +66,6 @@ class OtpController extends GetxController {
 
   void resendCode(String phoneNumber) {
     if (!canResend.value) return;
-
-    // ignore: unused_element
-    Future<void> otp(String phone, String otp, forVerifiyAccount) async {
-      try {
-        isLoading.value = true;
-        bool success = await _authService.otp(
-          phone: phone,
-          code: otp,
-          forVerifiyAccount: forVerifiyAccount,
-        );
-        if (success) {
-          isLoading.value = false;
-          Get.snackbar(
-            'Login successfuly'.tr(),
-            'Welcome!'.tr(),
-            // ignore: deprecated_member_use
-            backgroundColor: Color(0xFF44C838).withOpacity(0.5),
-          );
-          Get.offNamed(RoutingManager.superHome);
-        } else {
-          // log('Failed');
-        }
-      } catch (e) {
-        isLoading.value = false;
-        Get.snackbar(
-          'Login Failed'.tr(),
-          e.toString().tr(),
-          // ignore: deprecated_member_use
-          backgroundColor: Color(0XFFCF362E).withOpacity(0.5),
-        );
-      }
-    }
-
     startTimer();
   }
 

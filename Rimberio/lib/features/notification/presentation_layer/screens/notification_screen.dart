@@ -1,11 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
@@ -36,12 +36,7 @@ class NotificationScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              Get.back();
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
-                          ),
+                          AppBackButton(onTap: () => Get.back()),
                           AppTextStyle.lato4(
                             'Notifications'.tr(),
                             Color(0xFFFBFCFE),
@@ -67,6 +62,7 @@ class NotificationScreen extends StatelessWidget {
                 spacing: 8,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                   AppTextStyle.lato2(
                     'New Opportunity Awaiting Your Expertise'.tr(),
                     Colors.black,
@@ -81,7 +77,8 @@ class NotificationScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: AppTextStyle.lato4(
-                          'A nearby customer is looking for your skills. Open Fixit to review the request, set your rate, and reply quickly to secure the job and boost your reputation.',
+                          'A nearby customer is looking for your skills. Open Fixit to review the request, set your rate, and reply quickly to secure the job and boost your reputation.'
+                              .tr(),
                           Color(0xFF000000),
                           14,
                         ),
@@ -93,6 +90,7 @@ class NotificationScreen extends StatelessWidget {
                     ],
                   ),
                   Divider(color: Color(0XFFBBBBBB)),
+                  SizedBox(height: 80),
                 ],
               ),
             ),

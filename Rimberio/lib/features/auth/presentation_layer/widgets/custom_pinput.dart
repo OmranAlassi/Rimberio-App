@@ -25,6 +25,7 @@ class CustomPinput extends StatelessWidget {
         fontSize: 12,
         fontWeight: FontWeight.w400,
       ),
+      length: 4,
       controller: controller,
       validator: validator,
       cursor: Container(width: 1, height: 25, color: Color(0XFFA348BB)),

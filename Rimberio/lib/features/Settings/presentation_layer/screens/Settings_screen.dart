@@ -1,4 +1,4 @@
-// ignore_for_file: file_names
+﻿// ignore_for_file: file_names
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -7,9 +7,13 @@ import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:service_provider/common/widgets/app_container3.dart';
 import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
+import 'package:service_provider/common/widgets/app_logout_dialog.dart';
 import 'package:service_provider/common/widgets/app_elevatedbutton2.dart';
+import 'package:service_provider/common/widgets/app_expandable_text.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
+import 'package:service_provider/common/widgets/app_shimmer.dart';
 import 'package:service_provider/common/widgets/app_url_launcher.dart';
+import 'package:service_provider/common/widgets/app_user_avatar.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
@@ -18,8 +22,9 @@ import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/Settings/presentation_layer/widgets/custom_row.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
 import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/settings/business_logic_layer/settings_controller.dart';
-import 'package:service_provider/features/settings/presentation_layer/widgets/custom_showbottomsheet.dart';
+import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/features/Settings/presentation_layer/widgets/custom_showbottomsheet.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});
@@ -29,8 +34,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String currentLang = context.locale.languageCode == "en"
-        ? "English"
-        : "العربية";
+        ? 'English'.tr()
+        : 'Arabic'.tr();
     return Scaffold(
       body: Stack(
         children: [
@@ -55,11 +60,8 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              homeController.selectedindex.value = 3;
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
+                          AppBackButton(
+                            onTap: () => homeController.backToPreviousTab(),
                           ),
                           AppTextStyle.lato4(
                             'Settings Page'.tr(),
@@ -84,19 +86,23 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () async {
+              authController.loadUserData();
+              await settingsController.loadContentPages();
+            },
             padding: EdgeInsets.symmetric(vertical: 64),
             top: MediaQuery.of(context).size.height * 0.199,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
+                spacing: 5,
                 children: [
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.05),
                   Obx(
                     () => Text(
                       authController.currentUser.value != null
                           ? "${authController.currentUser.value!.first_name} ${authController.currentUser.value!.last_name}"
-                                .tr()
                           : 'Guest User'.tr(),
                       style: GoogleFonts.lato(
                         color: Color(0xFF000000),
@@ -109,7 +115,6 @@ class SettingsScreen extends StatelessWidget {
                     () => AppTextStyle.lato4(
                       authController.currentUser.value != null
                           ? "${authController.currentUser.value!.cityName}, ${authController.currentUser.value!.stateName}"
-                                .tr()
                           : 'Location not set'.tr(),
                       Color(0xFF222B18),
                       14,
@@ -172,82 +177,73 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16),
 
-                  Obx(() {
-                    return CustomShowbottomsheet(
-                      height: 450,
-                      text: 'About Us'.tr(),
-                      widget: settingsController.isLoading.value
-                          ? SpinKitRing(color: Color(0xFFE86500), lineWidth: 4)
-                          : RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                style: GoogleFonts.lato(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.4,
-                                  color: Color(0xFF111B2F),
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: settingsController
-                                        .aboutUsContent
-                                        .value
-                                        .tr(),
-                                  ),
-                                  TextSpan(
-                                    text: 'View More'.tr(),
-                                    style: TextStyle(color: Color(0XFF8C3D00)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                      widget2: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          AppContainer3(
-                            onTap: () => AppUrlLauncher.launchStaticUrl(
-                              settingsController.facebookUrl.value,
-                              'URL',
-                            ),
-                            width: 103,
-                            text2: AppIcon.facebook,
-                            text: 'Facebook'.tr(),
-                          ),
-                          AppContainer3(
-                            onTap: () => AppUrlLauncher.launchStaticUrl(
-                              settingsController.instagramUrl.value,
-                              'URL',
-                            ),
-                            width: 104,
-                            text2: AppIcon.instagram,
-                            text: 'Instagram'.tr(),
-                          ),
-                          AppContainer3(
-                            onTap: () => AppUrlLauncher.launchStaticUrl(
-                              settingsController.whatsappNumber.value,
-                              'URL',
-                            ),
-                            width: 107,
-                            text2: AppIcon.whatsapp,
-                            text: 'Whats App'.tr(),
-                          ),
-                        ],
-                      ),
-                      widget3: AppContainer3(
-                        onTap: () => AppUrlLauncher.launchStaticUrl(
-                          settingsController.phoneNumber.value,
-                          'PHONE',
+                  CustomShowbottomsheet(
+                    height: 450,
+                    text: 'About Us'.tr(),
+                    // Kept reactive here, the sheet has its own widget tree
+                    widget: Obx(() {
+                      if (settingsController.isLoading.value) {
+                        return const ShimmerLines(lines: 8);
+                      }
+                      return AppExpandableText(
+                        text: settingsController.aboutUsContent.value,
+                        isExpanded: settingsController.isAboutUsExpanded.value,
+                        onToggle: settingsController.toggleAboutUsExpanded,
+                        maxLines: 8,
+                        style: GoogleFonts.lato(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          height: 1.4,
+                          color: Color(0xFF111B2F),
                         ),
-                        width: 140,
-                        text2: AppIcon.call,
-                        text: 'Phone number'.tr(),
+                      );
+                    }),
+                    widget2: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppContainer3(
+                          onTap: () => AppUrlLauncher.launchStaticUrl(
+                            settingsController.facebookUrl.value,
+                            'URL',
+                          ),
+                          width: 103,
+                          text2: AppIcon.facebook,
+                          text: 'Facebook'.tr(),
+                        ),
+                        AppContainer3(
+                          onTap: () => AppUrlLauncher.launchStaticUrl(
+                            settingsController.instagramUrl.value,
+                            'URL',
+                          ),
+                          width: 104,
+                          text2: AppIcon.instagram,
+                          text: 'Instagram'.tr(),
+                        ),
+                        AppContainer3(
+                          onTap: () => AppUrlLauncher.launchStaticUrl(
+                            settingsController.whatsappNumber.value,
+                            'URL',
+                          ),
+                          width: 107,
+                          text2: AppIcon.whatsapp,
+                          text: 'Whats App'.tr(),
+                        ),
+                      ],
+                    ),
+                    widget3: AppContainer3(
+                      onTap: () => AppUrlLauncher.launchStaticUrl(
+                        settingsController.phoneNumber.value,
+                        'PHONE',
                       ),
-                      child: CustomRow(
-                        widget: SvgPicture.asset(AppIcon.comment),
-                        text: 'About Us'.tr(),
-                      ),
-                    );
-                  }),
+                      width: 140,
+                      text2: AppIcon.call,
+                      text: 'Phone number'.tr(),
+                    ),
+                    child: CustomRow(
+                      widget: SvgPicture.asset(AppIcon.comment),
+                      text: 'About Us'.tr(),
+                    ),
+                  ),
                   Divider(color: Color(0XFFDBE5FA)),
                   SizedBox(height: 16),
                   Row(
@@ -267,9 +263,10 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () {
-                          context.setLocale(Locale("en"));
-                          Get.updateLocale(Locale("en"));
-                          Get.offAllNamed(RoutingManager.splashScr);
+                          settingsController.changeLanguage(
+                            context,
+                            const Locale("en"),
+                          );
                         },
                         splashColor: Color(0xFFFFF1E6),
                         highlightColor: Color(0xFFFFF1E6),
@@ -287,9 +284,10 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () {
-                          context.setLocale(Locale("ar"));
-                          Get.updateLocale(Locale("ar"));
-                          Get.offAllNamed(RoutingManager.splashScr);
+                          settingsController.changeLanguage(
+                            context,
+                            const Locale("ar"),
+                          );
                         },
                         splashColor: Color(0xFFFFF1E6),
                         highlightColor: Color(0xFFFFF1E6),
@@ -333,12 +331,15 @@ class SettingsScreen extends StatelessWidget {
                         ? SpinKitRing(color: Color(0xFFE86500), lineWidth: 4)
                         : AppElevatedbutton(
                             onPressed: () {
-                              authController.logout();
+                              showLogoutConfirmDialog(
+                                onConfirm: authController.logout,
+                              );
                             },
                             title: 'Log out'.tr(),
                             backgroundColor: Color(0xFF222B18),
                           );
                   }),
+                  SizedBox(height: 80),
                 ],
               ),
             ),
@@ -347,23 +348,21 @@ class SettingsScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 460),
               child: Obx(() {
-                final imageUrl = authController.currentUser.value?.image;
-                final localFile = settingsController.imageFile.value;
-
                 return Container(
+                  key: ValueKey(
+                    settingsController.imageFile.value?.path ??
+                        authController.avatarUrl,
+                  ),
                   height: 122,
                   width: 122,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
                     image: DecorationImage(
-                      image: localFile != null
-                          ? FileImage(localFile) as ImageProvider
-                          : (imageUrl != null && imageUrl.isNotEmpty)
-                          ? NetworkImage(imageUrl)
-                          : AssetImage(
-                              'assets/images/person-male-svgrepo-com.png',
-                            ),
+                      image: appUserAvatarImage(
+                        localFile: settingsController.imageFile.value,
+                        imageUrl: authController.avatarUrl,
+                      ),
                       fit: BoxFit.cover,
                     ),
                     boxShadow: [

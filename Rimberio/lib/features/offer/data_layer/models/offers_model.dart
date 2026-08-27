@@ -1,3 +1,5 @@
+import 'package:service_provider/core/network/json_list.dart';
+
 class OfferModel {
   final int id;
   final String title;
@@ -30,11 +32,7 @@ class OfferModel {
     );
   }
 
-  static List<OfferModel> fromJsonList(Map<String, dynamic> json) {
-    List<OfferModel> offers = [];
-    if (json['data'] != null && json['data'] is List) {
-      json['data'].forEach((e) => offers.add(OfferModel.fromJson(e)));
-    }
-    return offers;
+  static List<OfferModel> fromJsonList(dynamic json) {
+    return JsonList.of(json, OfferModel.fromJson);
   }
 }

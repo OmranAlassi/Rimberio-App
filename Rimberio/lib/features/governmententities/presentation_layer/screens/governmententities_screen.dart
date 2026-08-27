@@ -1,11 +1,11 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:service_provider/common/widgets/app_container3.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_searchfiled.dart';
+import 'package:service_provider/common/widgets/app_shimmer.dart';
 import 'package:service_provider/common/widgets/app_url_launcher.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
@@ -14,6 +14,7 @@ import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/core/routing/routing_manager.dart';
 import 'package:service_provider/features/governmententities/business_logic_layer/governmententities_controller.dart';
 import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
 class GovernmententitiesScreen extends StatelessWidget {
   GovernmententitiesScreen({super.key});
@@ -47,11 +48,8 @@ class GovernmententitiesScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              homeController.selectedindex.value = 2;
-                            },
-                            child: SvgPicture.asset(AppIcon.back_out),
+                          AppBackButton(
+                            onTap: () => homeController.backToPreviousTab(),
                           ),
                           AppTextStyle.lato4(
                             'Government entities'.tr(),
@@ -76,10 +74,15 @@ class GovernmententitiesScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () => govController.fetchGovEntities(
+              name: govController.searchController.text.isEmpty
+                  ? null
+                  : govController.searchController.text,
+            ),
             top: MediaQuery.of(context).size.height * 0.160,
             child: Column(
-              spacing: 16,
               children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                 AppSearchfiled(
                   controller: govController.searchController,
                   onChanged: (value) {
@@ -89,14 +92,9 @@ class GovernmententitiesScreen extends StatelessWidget {
 
                 Obx(() {
                   if (govController.isLoading.value) {
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 50),
-                        child: SpinKitRing(
-                          color: Color(0xFFE86500),
-                          lineWidth: 4,
-                        ),
-                      ),
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: ShimmerGrid(itemHeight: 64, count: 6),
                     );
                   }
                   if (govController.govEntities.isEmpty) {
@@ -189,7 +187,7 @@ class GovernmententitiesScreen extends StatelessWidget {
                                             width: 104,
                                             text: link.typeLabel.tr(),
                                             text2: govController.mapIcon(
-                                              link.typeCaseName.tr(),
+                                              link.typeCaseName,
                                             ),
                                             onTap: () {
                                               AppUrlLauncher.launchStaticUrl(
@@ -244,6 +242,7 @@ class GovernmententitiesScreen extends StatelessWidget {
                     },
                   );
                 }),
+                SizedBox(height: 80),
               ],
             ),
           ),

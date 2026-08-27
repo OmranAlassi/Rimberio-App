@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:service_provider/core/const/app_color.dart';
+
 class AppDropdownbuttonfiled extends StatelessWidget {
   const AppDropdownbuttonfiled({
     super.key,
@@ -15,6 +16,7 @@ class AppDropdownbuttonfiled extends StatelessWidget {
     required this.items,
     this.icon,
     this.onTap,
+    this.initialValue,
   });
 
   final double? height;
@@ -27,11 +29,13 @@ class AppDropdownbuttonfiled extends StatelessWidget {
   final Widget? icon;
   final List<DropdownMenuItem<String>> items;
   final void Function()? onTap;
+  final String? initialValue;
 
   @override
   Widget build(BuildContext context) {
     return FormField<String>(
       validator: validator,
+      initialValue: _effectiveInitialValue(),
       builder: (FormFieldState<String> field) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +45,7 @@ class AppDropdownbuttonfiled extends StatelessWidget {
               width: width,
               child: DropdownButtonFormField<String>(
                 // ignore: deprecated_member_use
-                value: field.value,  
+                value: field.value,
                 onTap: onTap,
                 isExpanded: true,
                 dropdownColor: const Color(0xFFFFFFFF),
@@ -51,14 +55,14 @@ class AppDropdownbuttonfiled extends StatelessWidget {
                 ),
                 icon: icon,
                 onChanged: (String? newValue) {
-                  field.didChange(newValue); 
+                  field.didChange(newValue);
                   onChanged(newValue);
                 },
                 style: GoogleFonts.lato(
                   color: const Color(0xFF222B18),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
-                  height:0.18,  
+                  height: 0.18,
                 ),
                 items: items,
                 decoration: InputDecoration(
@@ -72,7 +76,6 @@ class AppDropdownbuttonfiled extends StatelessWidget {
                   ),
                   prefixIcon: prefixIcon,
                   hintText: hintText,
-         
                 ),
               ),
             ),
@@ -102,5 +105,12 @@ class AppDropdownbuttonfiled extends StatelessWidget {
       },
     );
   }
-}
 
+  String? _effectiveInitialValue() {
+    if (initialValue == null || initialValue!.isEmpty) {
+      return null;
+    }
+    final exists = items.any((item) => item.value == initialValue);
+    return exists ? initialValue : null;
+  }
+}

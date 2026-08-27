@@ -1,9 +1,8 @@
-// ignore_for_file: file_names
+﻿// ignore_for_file: file_names
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
 import 'package:service_provider/common/widgets/app_phone_input_box.dart';
@@ -13,12 +12,26 @@ import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
 import 'package:service_provider/core/const/app_text_style.dart';
 import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+import 'package:service_provider/common/widgets/app_back_button.dart';
 
-class ForgetpasswordScreen extends StatelessWidget {
-  ForgetpasswordScreen({super.key});
+class ForgetpasswordScreen extends StatefulWidget {
+  const ForgetpasswordScreen({super.key});
+
+  @override
+  State<ForgetpasswordScreen> createState() => _ForgetpasswordScreenState();
+}
+
+class _ForgetpasswordScreenState extends State<ForgetpasswordScreen> {
   final AuthController authController = Get.put(AuthController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController phonecontroller = TextEditingController();
+
+  @override
+  void dispose() {
+    phonecontroller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -42,11 +55,9 @@ class ForgetpasswordScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      InkWell(
-                        onTap: () {
-                          Get.back();
-                        },
-                        child: SvgPicture.asset(AppIcon.frame),
+                      AppBackButton(
+                        onTap: () => Get.back(),
+                        icon: AppIcon.frame,
                       ),
 
                       AppTextStyle.cairo2(
@@ -72,6 +83,7 @@ class ForgetpasswordScreen extends StatelessWidget {
                 key: formKey,
                 child: Column(
                   children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                     AppPhoneInputBox(
                       textInputAction: TextInputAction.next,
                       controller: phonecontroller,
@@ -93,6 +105,7 @@ class ForgetpasswordScreen extends StatelessWidget {
                               title: 'Send Code'.tr(),
                             );
                     }),
+                    SizedBox(height: 80),
                   ],
                 ),
               ),

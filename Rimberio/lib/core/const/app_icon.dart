@@ -56,7 +56,7 @@ class AppIcon {
   static String carWash = 'assets/icons/carWash.svg';
   static String carShow = 'assets/icons/carshow.svg';
   static String carRepair = 'assets/icons/carrepair.svg';
-  static String paintServ='assets/icons/paintserv.svg';
-  static String clickedCheckBox='assets/icons/Clicked.svg';
-  static String unClickedCheckBox='assets/icons/unclicked.svg';
+  static String paintServ = 'assets/icons/paintserv.svg';
+  static String clickedCheckBox = 'assets/icons/Clicked.svg';
+  static String unClickedCheckBox = 'assets/icons/unclicked.svg';
 }

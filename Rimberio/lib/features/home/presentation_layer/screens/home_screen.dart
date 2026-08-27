@@ -2,7 +2,6 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
@@ -10,8 +9,10 @@ import 'package:service_provider/common/widgets/app_container3.dart';
 import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
 import 'package:service_provider/common/widgets/app_positioned.dart';
 import 'package:service_provider/common/widgets/app_searchfiled.dart';
+import 'package:service_provider/common/widgets/app_shimmer.dart';
 import 'package:service_provider/common/widgets/app_showmodalbottomsheet.dart';
 import 'package:service_provider/common/widgets/app_url_launcher.dart';
+import 'package:service_provider/common/widgets/app_user_avatar.dart';
 import 'package:service_provider/core/const/app_color.dart';
 import 'package:service_provider/core/const/app_icon.dart';
 import 'package:service_provider/core/const/app_image.dart';
@@ -24,8 +25,7 @@ import 'package:service_provider/features/home/business_logic_layer/home_control
 import 'package:service_provider/common/widgets/app_container.dart';
 import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
 import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/serviceproviders/presentation_layer/screens/providerdetail_screen.dart';
-import 'package:service_provider/features/settings/business_logic_layer/settings_controller.dart';
+import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 // ignore: must_be_immutable
@@ -42,11 +42,8 @@ class HomeScreen extends StatelessWidget {
   final ProviderController providerController = Get.put(ProviderController());
   final SettingsController settingsController = Get.put(SettingsController());
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  int selectedCategory = 1;
-  int selectedSubCategory = 1;
   @override
   Widget build(BuildContext context) {
-    govController.fetchGovEntities();
     return Scaffold(
       body: Stack(
         children: [
@@ -72,28 +69,20 @@ class HomeScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Obx(() {
-                            final imageUrl =
-                                authController.currentUser.value?.image;
-                            final localFile =
-                                settingsController.imageFile.value;
                             return CircleAvatar(
+                              key: ValueKey(
+                                settingsController.imageFile.value?.path ??
+                                    authController.avatarUrl,
+                              ),
                               radius: 24.5,
                               backgroundColor: Colors.white,
-                              backgroundImage: localFile != null
-                                  ? FileImage(localFile) as ImageProvider
-                                  : (imageUrl != null && imageUrl.isNotEmpty)
-                                  ? NetworkImage(imageUrl)
-                                  : AssetImage(
-                                      'assets/images/person-male-svgrepo-com.png',
-                                    ),
-                              // (imageUrl != null && imageUrl.isNotEmpty)
-                              // ? NetworkImage(imageUrl) as ImageProvider
-                              // : AssetImage(
-                              //     'assets/images/person-male-svgrepo-com.png',
-                              //   ),
+                              backgroundImage: appUserAvatarImage(
+                                localFile: settingsController.imageFile.value,
+                                imageUrl: authController.avatarUrl,
+                              ),
                             );
                           }),
-                          SizedBox(width: 11),
+                          const SizedBox(width: 11),
                           Obx(() {
                             final user = authController.currentUser.value;
                             return Column(
@@ -103,10 +92,9 @@ class HomeScreen extends StatelessWidget {
                                 Text(
                                   user != null
                                       ? "${user.first_name} ${user.last_name}"
-                                            .tr()
                                       : "Guest User".tr(),
                                   style: GoogleFonts.lato(
-                                    color: Color(0XFFEAF0FC),
+                                    color: const Color(0XFFEAF0FC),
                                     fontSize: 16,
                                     height: 1.4,
                                     fontWeight: FontWeight.w500,
@@ -117,10 +105,9 @@ class HomeScreen extends StatelessWidget {
                                 Text(
                                   user != null
                                       ? "${user.cityName}, ${user.stateName}"
-                                            .tr()
                                       : "Location not set".tr(),
                                   style: GoogleFonts.lato(
-                                    color: Color(0XFFEAF0FC),
+                                    color: const Color(0XFFEAF0FC),
                                     fontSize: 12,
                                     height: 1.4,
                                     fontWeight: FontWeight.w500,
@@ -148,6 +135,17 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           AppPositioned(
+            onRefresh: () async {
+              authController.loadUserData();
+              await Future.wait([
+                homeController.loadSliders(),
+                homeController.loadTags(),
+                categoryController.loadCategories(),
+                govController.fetchGovEntities(),
+                offersController.loadOffers(),
+                providerController.getProviders(),
+              ]);
+            },
             top: MediaQuery.of(context).size.height * 0.157,
             child: Form(
               key: formKey,
@@ -155,6 +153,7 @@ class HomeScreen extends StatelessWidget {
                 spacing: 24,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
                   Padding(
                     padding: const EdgeInsets.only(left: 8, right: 8),
                     child: RichText(
@@ -186,10 +185,17 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   AppSearchfiled(
+                    controller: providerController.searchController,
+                    onChanged: (value) {
+                      providerController.searchProviders(value);
+                    },
                     suffixIcon: AppShowmodalbottomsheet(
                       height: 481,
                       onPressed: () {
-                        if (formKey.currentState!.validate()) {}
+                        providerController.applyFilters();
+                      },
+                      onReset: () {
+                        providerController.resetFilters();
                       },
                       widget3: SizedBox(height: 9),
                       widget: Row(
@@ -215,23 +221,27 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Obx(
                             () => AppDropdownbuttonfiled(
+                              initialValue:
+                                  providerController.draftCategoryId.value > 0
+                                  ? providerController.draftCategoryId.value
+                                        .toString()
+                                  : null,
                               items: categoryController.categories.map((item) {
                                 return DropdownMenuItem<String>(
                                   value: item.id.toString(),
                                   child: Text(
-                                    item.id.toString(),
+                                    item.name,
                                     style: GoogleFonts.poppins(
                                       color: const Color(0xFF222B18),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
                                       height: 0.18,
-                                      letterSpacing: 3,
                                     ),
                                   ),
                                 );
                               }).toList(),
                               icon: Padding(
-                                padding: EdgeInsetsGeometry.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                 ),
                                 child: Icon(
@@ -239,9 +249,7 @@ class HomeScreen extends StatelessWidget {
                                   color: AppColor.secondaryColor_400,
                                 ),
                               ),
-                              validator: authController.requiredFieldValidator(
-                                'Please select a Category',
-                              ),
+                              validator: (_) => null,
                               prefixIcon: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 11,
@@ -254,61 +262,90 @@ class HomeScreen extends StatelessWidget {
                                   MediaQuery.of(context).size.height * 0.052,
                               width: MediaQuery.of(context).size.width * 0.44,
                               onChanged: (value) {
-                                selectedCategory = int.parse(value!);
-                                categoryController.loadSubCategories(
-                                  selectedCategory,
+                                if (value == null) return;
+                                providerController.setDraftCategory(
+                                  int.parse(value),
                                 );
                               },
                             ),
                           ),
-
-                          Obx(
-                            () => AppDropdownbuttonfiled(
-                              items: categoryController.subCategories.map((
-                                item,
-                              ) {
-                                return DropdownMenuItem<String>(
-                                  value: item.id.toString(),
-                                  child: Text(
-                                    item.id.toString(),
-                                    style: GoogleFonts.poppins(
-                                      color: const Color(0xFF222B18),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      height: 0.18,
-                                      letterSpacing: 3,
-                                    ),
+                          Obx(() {
+                            final loading =
+                                categoryController.isLoadingSubCategories.value;
+                            return AbsorbPointer(
+                              absorbing: loading,
+                              child: AppDropdownbuttonfiled(
+                                key: ValueKey(
+                                  'home_subcat_${providerController.draftCategoryId.value}_${loading}_${categoryController.subCategories.length}',
+                                ),
+                                initialValue:
+                                    providerController
+                                            .draftSubCategoryId
+                                            .value >
+                                        0
+                                    ? providerController
+                                          .draftSubCategoryId
+                                          .value
+                                          .toString()
+                                    : null,
+                                items: loading
+                                    ? <DropdownMenuItem<String>>[]
+                                    : categoryController.subCategories.map((
+                                        item,
+                                      ) {
+                                        return DropdownMenuItem<String>(
+                                          value: item.id.toString(),
+                                          child: Text(
+                                            item.name,
+                                            style: GoogleFonts.poppins(
+                                              color: const Color(0xFF222B18),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              height: 0.18,
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                icon: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
                                   ),
-                                );
-                              }).toList(),
-                              icon: Padding(
-                                padding: EdgeInsetsGeometry.symmetric(
-                                  horizontal: 8,
+                                  child: loading
+                                      ? const SizedBox(
+                                          height: 20,
+                                          width: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Color(0xFFE86500),
+                                          ),
+                                        )
+                                      : Icon(
+                                          Icons.keyboard_arrow_down,
+                                          color: AppColor.secondaryColor_400,
+                                        ),
                                 ),
-                                child: Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: AppColor.secondaryColor_400,
+                                validator: (_) => null,
+                                prefixIcon: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 11,
+                                  ),
+                                  child: SvgPicture.asset(AppIcon.category),
                                 ),
+                                hintText: 'None'.tr(),
+                                borderRadius: BorderRadius.circular(4),
+                                height:
+                                    MediaQuery.of(context).size.height * 0.052,
+                                width: MediaQuery.of(context).size.width * 0.44,
+                                onTap: () {},
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  providerController.setDraftSubCategory(
+                                    int.parse(value),
+                                  );
+                                },
                               ),
-                              validator: authController.requiredFieldValidator(
-                                'Please select a Sub..',
-                              ),
-                              prefixIcon: Padding(
-                                padding: const EdgeInsetsGeometry.symmetric(
-                                  vertical: 11,
-                                ),
-                                child: SvgPicture.asset(AppIcon.category),
-                              ),
-                              hintText: 'None'.tr(),
-                              borderRadius: BorderRadius.circular(4),
-                              height:
-                                  MediaQuery.of(context).size.height * 0.052,
-                              width: MediaQuery.of(context).size.width * 0.44,
-                              onChanged: (value) {
-                                selectedSubCategory = int.parse(value!);
-                              },
-                            ),
-                          ),
+                            );
+                          }),
                         ],
                       ),
                       widget4: SizedBox(height: 9),
@@ -316,12 +353,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Obx(() {
                     if (homeController.isLoadingSliders.value) {
-                      return Center(
-                        child: SpinKitRing(
-                          color: Color(0xFFE86500),
-                          lineWidth: 4,
-                        ),
-                      );
+                      return const ShimmerBanner();
                     }
 
                     if (homeController.sliders.isEmpty) {
@@ -338,6 +370,17 @@ class HomeScreen extends StatelessWidget {
                               slider.image,
                               fit: BoxFit.cover,
                               width: double.infinity,
+                              cacheWidth:
+                                  (MediaQuery.of(context).size.width *
+                                          MediaQuery.of(
+                                            context,
+                                          ).devicePixelRatio)
+                                      .round(),
+                              errorBuilder: (_, __, ___) => Image.asset(
+                                AppImage.per1,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                              ),
                             );
                           }).toList(),
                           options: CarouselOptions(
@@ -346,31 +389,39 @@ class HomeScreen extends StatelessWidget {
                             padEnds: false,
                             enableInfiniteScroll: false,
                             onPageChanged: (index, reason) {
-                              homeController.currentIndex.value = index;
+                              // Deferred, the carousel reports a page change
+                              // while it is still being laid out
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (!homeController.isClosed) {
+                                  homeController.currentIndex.value = index;
+                                }
+                              });
                             },
                           ),
                         ),
-                        AnimatedSmoothIndicator(
-                          activeIndex: homeController.currentIndex.value,
-                          count: homeController.sliders.length,
-                          effect: CustomizableEffect(
-                            activeDotDecoration: DotDecoration(
-                              width: 30,
-                              height: 9,
-                              color: Color(0xFFFF9F54),
-                              borderRadius: BorderRadius.circular(11),
+                        Obx(
+                          () => AnimatedSmoothIndicator(
+                            activeIndex: homeController.currentIndex.value,
+                            count: homeController.sliders.length,
+                            effect: CustomizableEffect(
+                              activeDotDecoration: DotDecoration(
+                                width: 30,
+                                height: 9,
+                                color: Color(0xFFFF9F54),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              dotDecoration: DotDecoration(
+                                width: 11,
+                                height: 10,
+                                color: const Color(0XFFE1EAFB),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              spacing: 4,
                             ),
-                            dotDecoration: DotDecoration(
-                              width: 11,
-                              height: 10,
-                              color: const Color(0XFFE1EAFB),
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            spacing: 4,
+                            onDotClicked: (index) {
+                              _controller.animateToPage(index);
+                            },
                           ),
-                          onDotClicked: (index) {
-                            _controller.animateToPage(index);
-                          },
                         ),
                       ],
                     );
@@ -403,10 +454,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       Obx(() {
                         if (categoryController.isLoading.value) {
-                          return SpinKitRing(
-                            color: Color(0xFFE86500),
-                            lineWidth: 4,
-                          );
+                          return const ShimmerCircleRow();
                         }
                         return SizedBox(
                           height: 109,
@@ -487,9 +535,10 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(height: 16),
                       Obx(() {
                         return govController.isLoading.value
-                            ? SpinKitRing(
-                                color: Color(0xFFE86500),
-                                lineWidth: 4,
+                            ? const ShimmerCardRow(
+                                itemWidth: 174,
+                                itemHeight: 64,
+                                count: 3,
                               )
                             : SizedBox(
                                 height: 84,
@@ -675,11 +724,10 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(height: 16),
                       Obx(() {
                         if (offersController.isLoading.value) {
-                          return Center(
-                            child: SpinKitRing(
-                              color: Color(0xFFE86500),
-                              lineWidth: 4,
-                            ),
+                          return const ShimmerCardRow(
+                            itemWidth: 143,
+                            itemHeight: 162,
+                            radius: 4,
                           );
                         }
                         if (offersController.offers.isEmpty) {
@@ -701,14 +749,13 @@ class HomeScreen extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   final targetProvider = providerController
-                                      .providersList
-                                      .firstWhere(
-                                        (p) => p.shopName == offer.shopName,
-                                      );
-
-                                  providerController.selectedProvider.value =
-                                      targetProvider;
-
+                                      .findByShopName(offer.shopName);
+                                  if (targetProvider == null) {
+                                    return;
+                                  }
+                                  providerController.openDetails(
+                                    targetProvider,
+                                  );
                                   Get.toNamed(RoutingManager.providerdetailScr);
                                 },
                                 child: Container(
@@ -755,7 +802,7 @@ class HomeScreen extends StatelessWidget {
                             InkWell(
                               //-============================
                               onTap: () {
-                                homeController.selectedindex.value = 2;
+                                homeController.openTab(2);
                               },
                               child: AppTextStyle.roboto1(
                                 'Show All'.tr(),
@@ -769,10 +816,21 @@ class HomeScreen extends StatelessWidget {
 
                       Obx(() {
                         if (providerController.isLoading.value) {
-                          return const Center(
-                            child: SpinKitRing(
-                              color: Color(0xFFE86500),
-                              lineWidth: 4,
+                          return const ShimmerCardRow(
+                            itemWidth: 181,
+                            itemHeight: 248,
+                            count: 2,
+                          );
+                        }
+                        if (providerController.providersList.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 24, bottom: 12),
+                            child: Center(
+                              child: AppTextStyle.lato4(
+                                'No Providers Found'.tr(),
+                                AppColor.gray,
+                                16,
+                              ),
                             ),
                           );
                         }
@@ -807,6 +865,18 @@ class HomeScreen extends StatelessWidget {
                                       height: 120,
                                       width: double.infinity,
                                       fit: BoxFit.cover,
+                                      cacheWidth:
+                                          (181 *
+                                                  MediaQuery.of(
+                                                    context,
+                                                  ).devicePixelRatio)
+                                              .round(),
+                                      errorBuilder: (_, __, ___) => Image.asset(
+                                        AppImage.person,
+                                        height: 120,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
 
                                     Row(
@@ -821,12 +891,11 @@ class HomeScreen extends StatelessWidget {
                                         const Spacer(flex: 5),
                                         InkWell(
                                           onTap: () {
-                                            providerController
-                                                    .selectedProvider
-                                                    .value =
-                                                provider;
-                                            Get.to(
-                                              () => ProviderdetailScreen(),
+                                            providerController.openDetails(
+                                              provider,
+                                            );
+                                            Get.toNamed(
+                                              RoutingManager.providerdetailScr,
                                             );
                                           },
                                           child: SvgPicture.asset(
@@ -867,7 +936,7 @@ class HomeScreen extends StatelessWidget {
                                           return AppContainer(
                                             height: 20,
                                             width: 60,
-                                            text: '#$tag'.tr(),
+                                            text: '#${tag.tr()}',
                                             borderRadius: BorderRadius.circular(
                                               2,
                                             ),
@@ -884,6 +953,7 @@ class HomeScreen extends StatelessWidget {
                       }),
                     ],
                   ),
+                  SizedBox(height: 80),
                 ],
               ),
             ),
