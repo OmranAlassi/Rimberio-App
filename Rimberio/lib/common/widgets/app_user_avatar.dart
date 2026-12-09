@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fancy_shimmer_image/fancy_shimmer_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
@@ -8,6 +9,66 @@ import 'package:path_provider/path_provider.dart';
 const String kDefaultUserAvatar = 'assets/images/person-male-svgrepo-com.png';
 const String kAvatarByPhoneKey = 'avatar_by_phone';
 const String kAvatarLocalPathKey = 'avatar_local_path';
+
+class AppCachedUserAvatar extends StatelessWidget {
+  const AppCachedUserAvatar({
+    super.key,
+    required this.size,
+    this.localFile,
+    this.imageUrl,
+  });
+
+  final double size;
+  final File? localFile;
+  final String? imageUrl;
+
+  bool get _hasUrl {
+    final url = imageUrl?.trim() ?? '';
+    if (url.isEmpty || url == 'null') return false;
+    final uri = Uri.tryParse(url);
+    return uri != null && uri.hasScheme && uri.host.isNotEmpty;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final file = localFile;
+    final Widget image;
+    if (file != null && file.existsSync()) {
+      image = Image.file(file, width: size, height: size, fit: BoxFit.cover);
+    } else if (_hasUrl) {
+      image = FancyShimmerImage(
+        imageUrl: imageUrl!.trim(),
+        width: size,
+        height: size,
+        boxFit: BoxFit.cover,
+        shimmerBaseColor: const Color(0xFFE6EBF2),
+        shimmerHighlightColor: const Color(0xFFF6F8FB),
+        shimmerBackColor: const Color(0xFFE6EBF2),
+        errorWidget: Image.asset(
+          kDefaultUserAvatar,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+        ),
+      );
+    } else {
+      image = Image.asset(
+        kDefaultUserAvatar,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+      );
+    }
+
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: ColoredBox(color: Colors.white, child: image),
+      ),
+    );
+  }
+}
 
 ImageProvider appUserAvatarImage({File? localFile, String? imageUrl}) {
   if (localFile != null && localFile.existsSync()) {

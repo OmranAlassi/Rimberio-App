@@ -1,4 +1,4 @@
-import 'package:service_provider/core/error/app_exception.dart';
+import '../error/app_exception.dart';
 
 class JsonList {
   static List<T> of<T>(

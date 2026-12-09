@@ -3,19 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_searchfiled.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_showmodalbottomsheet.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_dropdownbuttonfiled.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_searchfiled.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_showmodalbottomsheet.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../../core/routing/routing_manager.dart';
+import '../../../auth/business_logic_layer/auth_controller.dart';
+import '../../business_logic_layer/category_controller.dart';
 
 // ignore: must_be_immutable
 class AllCategoryScreen extends StatelessWidget {

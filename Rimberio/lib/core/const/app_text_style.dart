@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import 'app_color.dart';
 
 class AppTextStyle {
   static Widget cairo(String text, Color color) {

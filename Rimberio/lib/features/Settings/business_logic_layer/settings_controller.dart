@@ -1,18 +1,20 @@
 import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:image_picker/image_picker.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/common/widgets/app_user_avatar.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/features/governmententities/business_logic_layer/governmententities_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/Settings/data_layer/services/settings_service.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
+
+import '../../../common/widgets/app_user_avatar.dart';
+import '../../../core/error/app_exception.dart';
+import '../../../core/error/app_feedback.dart';
+import '../../auth/business_logic_layer/auth_controller.dart';
+import '../../category/business_logic_layer/category_controller.dart';
+import '../../governmententities/business_logic_layer/governmententities_controller.dart';
+import '../../home/business_logic_layer/home_controller.dart';
+import '../../offer/business_logic_layer/offers_controller.dart';
+import '../../serviceproviders/business_logic_layer/providers_controller.dart';
+import '../data_layer/services/settings_service.dart';
 
 class SettingsController extends GetxController {
   Rx<File?> imageFile = Rx<File?>(null);

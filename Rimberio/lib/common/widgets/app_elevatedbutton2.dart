@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/common/widgets/app_press_scale.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import '../../core/const/app_color.dart';
+import 'app_press_scale.dart';
 
 class AppElevatedbutton2 extends StatelessWidget {
   const AppElevatedbutton2({

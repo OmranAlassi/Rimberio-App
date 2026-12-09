@@ -30,6 +30,7 @@ dependencies:
   flutter_launcher_icons: ^0.14.4
   shimmer: ^3.0.0
   path_provider: ^2.1.6
+  fancy_shimmer_image: ^2.0.3
 
 dev_dependencies:
   flutter_test:

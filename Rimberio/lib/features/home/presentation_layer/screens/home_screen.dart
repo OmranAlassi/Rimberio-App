@@ -5,28 +5,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_container3.dart';
-import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_searchfiled.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_showmodalbottomsheet.dart';
-import 'package:service_provider/common/widgets/app_url_launcher.dart';
-import 'package:service_provider/common/widgets/app_user_avatar.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/features/governmententities/business_logic_layer/governmententities_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/common/widgets/app_container.dart';
-import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
+import '../../../../common/widgets/app_container.dart';
+import '../../../../common/widgets/app_container3.dart';
+import '../../../../common/widgets/app_dropdownbuttonfiled.dart';
+import '../../../../common/widgets/app_network_image.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_searchfiled.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_showmodalbottomsheet.dart';
+import '../../../../common/widgets/app_url_launcher.dart';
+import '../../../../common/widgets/app_user_avatar.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../../core/routing/routing_manager.dart';
+import '../../../Settings/business_logic_layer/settings_controller.dart';
+import '../../../auth/business_logic_layer/auth_controller.dart';
+import '../../../category/business_logic_layer/category_controller.dart';
+import '../../../governmententities/business_logic_layer/governmententities_controller.dart';
+import '../../../offer/business_logic_layer/offers_controller.dart';
+import '../../../serviceproviders/business_logic_layer/providers_controller.dart';
+import '../../business_logic_layer/home_controller.dart';
+
+String _shownName(String name) {
+  final value = name.trim();
+  final key = value.toLowerCase() == 'motor' ? 'mortar' : value;
+  return key.tr();
+}
 
 // ignore: must_be_immutable
 class HomeScreen extends StatelessWidget {
@@ -69,17 +77,14 @@ class HomeScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Obx(() {
-                            return CircleAvatar(
+                            return AppCachedUserAvatar(
                               key: ValueKey(
                                 settingsController.imageFile.value?.path ??
                                     authController.avatarUrl,
                               ),
-                              radius: 24.5,
-                              backgroundColor: Colors.white,
-                              backgroundImage: appUserAvatarImage(
-                                localFile: settingsController.imageFile.value,
-                                imageUrl: authController.avatarUrl,
-                              ),
+                              size: 49,
+                              localFile: settingsController.imageFile.value,
+                              imageUrl: authController.avatarUrl,
                             );
                           }),
                           const SizedBox(width: 11),
@@ -230,7 +235,7 @@ class HomeScreen extends StatelessWidget {
                                 return DropdownMenuItem<String>(
                                   value: item.id.toString(),
                                   child: Text(
-                                    item.name,
+                                    _shownName(item.name),
                                     style: GoogleFonts.poppins(
                                       color: const Color(0xFF222B18),
                                       fontSize: 12,
@@ -296,7 +301,7 @@ class HomeScreen extends StatelessWidget {
                                         return DropdownMenuItem<String>(
                                           value: item.id.toString(),
                                           child: Text(
-                                            item.name,
+                                            _shownName(item.name),
                                             style: GoogleFonts.poppins(
                                               color: const Color(0xFF222B18),
                                               fontSize: 12,
@@ -357,7 +362,11 @@ class HomeScreen extends StatelessWidget {
                     }
 
                     if (homeController.sliders.isEmpty) {
-                      return Image.asset(AppImage.per1, fit: BoxFit.cover);
+                      return const SizedBox(
+                        height: 160.25,
+                        width: double.infinity,
+                        child: AppNetworkImage(imageUrl: ''),
+                      );
                     }
 
                     return Column(
@@ -366,27 +375,17 @@ class HomeScreen extends StatelessWidget {
                         CarouselSlider(
                           carouselController: _controller,
                           items: homeController.sliders.map((slider) {
-                            return Image.network(
-                              slider.image,
-                              fit: BoxFit.cover,
+                            return AppNetworkImage(
+                              imageUrl: slider.image,
                               width: double.infinity,
-                              cacheWidth:
-                                  (MediaQuery.of(context).size.width *
-                                          MediaQuery.of(
-                                            context,
-                                          ).devicePixelRatio)
-                                      .round(),
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                AppImage.per1,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                              ),
+                              height: 160.25,
                             );
                           }).toList(),
                           options: CarouselOptions(
                             height: 160.25,
                             viewportFraction: 0.95,
                             padEnds: false,
+                            autoPlay: true,
                             enableInfiniteScroll: false,
                             onPageChanged: (index, reason) {
                               // Deferred, the carousel reports a page change
@@ -515,7 +514,7 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                       ),
                                       AppTextStyle.lato4(
-                                        category.name,
+                                        _shownName(category.name),
                                         categoryController
                                                     .selectedCategory
                                                     .value ==
@@ -763,13 +762,6 @@ class HomeScreen extends StatelessWidget {
                                   width: 143,
                                   margin: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: offer.imageUrl.isNotEmpty
-                                          ? NetworkImage(offer.imageUrl)
-                                          : AssetImage(AppImage.far)
-                                                as ImageProvider,
-                                      fit: BoxFit.cover,
-                                    ),
                                     color: const Color(0XFFFFFFFF),
                                     borderRadius: BorderRadius.circular(4),
                                     boxShadow: [
@@ -781,6 +773,12 @@ class HomeScreen extends StatelessWidget {
                                         ).withOpacity(0.25),
                                       ),
                                     ],
+                                  ),
+                                  child: AppNetworkImage(
+                                    imageUrl: offer.imageUrl,
+                                    width: 143,
+                                    height: 162,
+                                    borderRadius: BorderRadius.circular(4),
                                   ),
                                 ),
                               );
@@ -860,23 +858,10 @@ class HomeScreen extends StatelessWidget {
                                 child: Column(
                                   spacing: 6,
                                   children: [
-                                    Image.network(
-                                      provider.mainImage,
+                                    AppNetworkImage(
+                                      imageUrl: provider.mainImage,
                                       height: 120,
                                       width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      cacheWidth:
-                                          (181 *
-                                                  MediaQuery.of(
-                                                    context,
-                                                  ).devicePixelRatio)
-                                              .round(),
-                                      errorBuilder: (_, __, ___) => Image.asset(
-                                        AppImage.person,
-                                        height: 120,
-                                        width: double.infinity,
-                                        fit: BoxFit.cover,
-                                      ),
                                     ),
 
                                     Row(
@@ -936,7 +921,7 @@ class HomeScreen extends StatelessWidget {
                                           return AppContainer(
                                             height: 20,
                                             width: 60,
-                                            text: '#${tag.tr()}',
+                                            text: '#${_shownName(tag)}',
                                             borderRadius: BorderRadius.circular(
                                               2,
                                             ),

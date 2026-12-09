@@ -3,23 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_container.dart';
-import 'package:service_provider/common/widgets/app_container2.dart';
-import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_searchfiled.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_showmodalbottomsheet.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_container.dart';
+import '../../../../common/widgets/app_container2.dart';
+import '../../../../common/widgets/app_dropdownbuttonfiled.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_searchfiled.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_showmodalbottomsheet.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../../core/routing/routing_manager.dart';
+import '../../../auth/business_logic_layer/auth_controller.dart';
+import '../../../category/business_logic_layer/category_controller.dart';
+import '../../../home/business_logic_layer/home_controller.dart';
+import '../../business_logic_layer/providers_controller.dart';
 
 // ignore: must_be_immutable
 class ServiceprovidersScreen extends StatelessWidget {
@@ -330,9 +331,7 @@ class ServiceprovidersScreen extends StatelessWidget {
                             providerController.providersList[index];
 
                         return AppContainer2(
-                          image: provider.mainImage.isNotEmpty
-                              ? NetworkImage(provider.mainImage)
-                              : AssetImage(AppImage.person),
+                          imageUrl: provider.mainImage,
                           widget: AppTextStyle.lato4(
                             provider.providerName,
                             const Color(0xFF2C371F),

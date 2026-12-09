@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/features/auth/data_layer/services/serviceproviders_services.dart';
+
+import '../../../core/error/app_feedback.dart';
+import 'services/serviceproviders_services.dart';
 
 const String kPendingProviderKey = 'pending_provider_request';
 

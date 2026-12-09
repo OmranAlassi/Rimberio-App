@@ -2,7 +2,8 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import '../../core/const/app_color.dart';
 
 /// Long text cut to [maxLines] with a tappable "View More" / "View Less".
 ///

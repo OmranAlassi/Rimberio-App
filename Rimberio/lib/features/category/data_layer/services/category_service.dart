@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:service_provider/core/network/api_client.dart';
-import 'package:service_provider/features/category/data_layer/models/category_model.dart';
-import 'package:service_provider/features/category/data_layer/models/sub_category_model.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../models/category_model.dart';
+import '../models/sub_category_model.dart';
 
 class CategoryService {
   final Dio _dio = ApiClient.instance;

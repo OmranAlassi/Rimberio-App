@@ -1,4 +1,4 @@
-import 'package:service_provider/core/network/json_list.dart';
+import '../../../../core/network/json_list.dart';
 
 class ProviderModel {
   final int id;
@@ -28,24 +28,21 @@ class ProviderModel {
   });
 
   factory ProviderModel.fromJson(Map<String, dynamic> json) {
-    String mainImg = '';
-    if (json['media'] != null &&
-        json['media']['image'] != null &&
-        (json['media']['image'] as List).isNotEmpty) {
-      mainImg = json['media']['image'][0]['original_url'] ?? '';
-    }
+    final media = json['media'];
+    final mainImg = media is Map ? _imageUrl(media['image']) : '';
 
     List<String> galleryUrls = [];
-    if (json['media'] != null && json['media']['gallery'] != null) {
-      galleryUrls = (json['media']['gallery'] as List)
-          .map((e) => e['original_url'].toString())
+    if (media is Map && media['gallery'] is List) {
+      galleryUrls = (media['gallery'] as List)
+          .map(_imageUrl)
+          .where((url) => url.isNotEmpty)
           .toList();
     }
 
     List<String> tagNames = [];
     if (json['tags'] != null) {
       tagNames = (json['tags'] as List)
-          .map((e) => e['name'].toString())
+          .map((e) => _tagName(e['name'].toString()))
           .toList();
     }
 
@@ -71,5 +68,30 @@ class ProviderModel {
 
   static List<ProviderModel> fromJsonList(dynamic json) {
     return JsonList.of(json, ProviderModel.fromJson);
+  }
+
+  static String _tagName(String name) {
+    final trimmed = name.trim();
+    if (trimmed.toLowerCase() == 'motor') return 'mortar';
+    return trimmed;
+  }
+
+  /// Missing media must stay an empty string. `null.toString()` is `"null"`.
+  static String _imageUrl(dynamic value) {
+    if (value == null) return '';
+    if (value is String) {
+      final url = value.trim();
+      if (url.isEmpty || url == 'null') return '';
+      return url;
+    }
+    if (value is Map) {
+      return _imageUrl(
+        value['original_url'] ?? value['url'] ?? value['src'] ?? value['path'],
+      );
+    }
+    if (value is List && value.isNotEmpty) {
+      return _imageUrl(value.first);
+    }
+    return '';
   }
 }

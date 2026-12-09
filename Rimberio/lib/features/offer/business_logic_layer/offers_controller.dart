@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/search/search_debouncer.dart';
-import 'package:service_provider/features/offer/data_layer/models/offers_model.dart';
-import 'package:service_provider/features/offer/data_layer/services/offers_service.dart';
+
+import '../../../core/error/app_feedback.dart';
+import '../../../core/search/search_debouncer.dart';
+import '../data_layer/models/offers_model.dart';
+import '../data_layer/services/offers_service.dart';
 
 class OffersController extends GetxController {
   final OffersService offersService = OffersService();

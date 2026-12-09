@@ -2,15 +2,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/core/search/search_debouncer.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/category/data_layer/models/category_model.dart';
-import 'package:service_provider/features/category/data_layer/models/sub_category_model.dart';
-import 'package:service_provider/features/category/data_layer/services/category_service.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/serviceproviders/data_layer/models/providers_model.dart';
+
+import '../../../core/error/app_feedback.dart';
+import '../../../core/routing/routing_manager.dart';
+import '../../../core/search/search_debouncer.dart';
+import '../../auth/business_logic_layer/auth_controller.dart';
+import '../../serviceproviders/business_logic_layer/providers_controller.dart';
+import '../../serviceproviders/data_layer/models/providers_model.dart';
+import '../data_layer/models/category_model.dart';
+import '../data_layer/models/sub_category_model.dart';
+import '../data_layer/services/category_service.dart';
 
 class CategoryController extends GetxController {
   final CategoryService category_service = CategoryService();

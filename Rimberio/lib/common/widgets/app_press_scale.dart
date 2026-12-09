@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/core/animation/app_motion.dart';
+
+import '../../core/animation/app_motion.dart';
 
 class AppPressScale extends StatefulWidget {
   const AppPressScale({super.key, required this.child});

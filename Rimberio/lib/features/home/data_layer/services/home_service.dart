@@ -1,7 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:service_provider/core/network/api_client.dart';
-import 'package:service_provider/features/home/data_layer/models/slider_model.dart';
-import 'package:service_provider/features/home/data_layer/models/tags_model.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../models/slider_model.dart';
+import '../models/tags_model.dart';
 
 class HomeService {
   final Dio _dio = ApiClient.instance;

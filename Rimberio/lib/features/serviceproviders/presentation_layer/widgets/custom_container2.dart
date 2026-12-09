@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
+
+import '../../../../core/const/app_text_style.dart';
 
 class CustomContainer2 extends StatelessWidget {
   const CustomContainer2({

@@ -3,11 +3,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/features/serviceproviders/data_layer/models/providers_model.dart';
-import 'package:service_provider/features/serviceproviders/data_layer/services/providers_services.dart';
+
+import '../../../core/error/app_feedback.dart';
+import '../../auth/business_logic_layer/auth_controller.dart';
+import '../../category/business_logic_layer/category_controller.dart';
+import '../data_layer/models/providers_model.dart';
+import '../data_layer/services/providers_services.dart';
 
 class ProviderController extends GetxController {
   final ProviderService providerService = ProviderService();
@@ -211,7 +212,9 @@ class ProviderController extends GetxController {
     if (_hasLocationFilter) {
       if (_cityNameFilter.isNotEmpty) {
         list = list
-            .where((provider) => _matchesCity(provider.address, _cityNameFilter))
+            .where(
+              (provider) => _matchesCity(provider.address, _cityNameFilter),
+            )
             .toList();
       } else {
         list = list

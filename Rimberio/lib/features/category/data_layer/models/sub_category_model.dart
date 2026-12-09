@@ -1,6 +1,6 @@
 // ignore_for_file: non_constant_identifier_names
 
-import 'package:service_provider/core/network/json_list.dart';
+import '../../../../core/network/json_list.dart';
 
 class SubCategoryModel {
   final int id;

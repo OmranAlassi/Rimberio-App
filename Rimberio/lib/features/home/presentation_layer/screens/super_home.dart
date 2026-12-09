@@ -6,10 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/core/animation/app_motion.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/home/data_layer/models/classes_list.dart';
+
+import '../../../../core/animation/app_motion.dart';
+import '../../../../core/const/app_color.dart';
+import '../../business_logic_layer/home_controller.dart';
+import '../../data_layer/models/classes_list.dart';
 
 class SuperHome extends StatelessWidget {
   SuperHome({super.key});

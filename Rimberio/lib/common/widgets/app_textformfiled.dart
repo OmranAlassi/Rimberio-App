@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import '../../core/const/app_color.dart';
 
 class AppTextformfiled extends StatelessWidget {
   const AppTextformfiled({

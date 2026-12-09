@@ -6,23 +6,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_container.dart';
-import 'package:service_provider/common/widgets/app_container3.dart';
-import 'package:service_provider/common/widgets/app_expandable_text.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_url_launcher.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/serviceproviders/presentation_layer/widgets/custom_container.dart';
-import 'package:service_provider/features/serviceproviders/presentation_layer/widgets/custom_container2.dart';
-import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_container.dart';
+import '../../../../common/widgets/app_container3.dart';
+import '../../../../common/widgets/app_expandable_text.dart';
+import '../../../../common/widgets/app_network_image.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_url_launcher.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../Settings/business_logic_layer/settings_controller.dart';
+import '../../../offer/business_logic_layer/offers_controller.dart';
+import '../../business_logic_layer/providers_controller.dart';
+import '../../data_layer/models/providers_model.dart';
+import '../widgets/custom_container.dart';
+import '../widgets/custom_container2.dart';
+
+bool _isGalleryImage(String url) {
+  if (url.isEmpty || url == 'null') return false;
+  final uri = Uri.tryParse(url);
+  return uri != null && uri.hasScheme && uri.host.isNotEmpty;
+}
 
 class ProviderdetailScreen extends StatelessWidget {
   ProviderdetailScreen({super.key});
@@ -53,31 +61,29 @@ class ProviderdetailScreen extends StatelessWidget {
           children: [
             Column(
               children: [
-                Container(
+                SizedBox(
                   height: MediaQuery.of(context).size.height * 0.30,
                   width: MediaQuery.of(context).size.width * 1,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: provider.mainImage.isNotEmpty
-                          ? NetworkImage(provider.mainImage)
-                          : AssetImage(AppImage.person),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 21),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Spacer(),
-                        AppBackButton(
-                          onTap: () => Get.back(),
-                          icon: AppIcon.frame,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AppNetworkImage(imageUrl: provider.mainImage),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 21),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Spacer(),
+                            AppBackButton(
+                              onTap: () => Get.back(),
+                              icon: AppIcon.frame,
+                            ),
+                            Spacer(flex: 4),
+                          ],
                         ),
-                        Spacer(flex: 4),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -303,75 +309,7 @@ class ProviderdetailScreen extends StatelessWidget {
                       if (providerController.selectedTab.value == 1) ...[
                         AppTextStyle.lato4('Gallery'.tr(), Colors.black, 24),
                         SizedBox(height: 1),
-                        Obx(() {
-                          final gallery = provider.gallery
-                              .where((url) => url.isNotEmpty)
-                              .toList();
-                          if (gallery.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return Column(
-                            children: [
-                              CarouselSlider(
-                                carouselController: _controller,
-                                items: gallery
-                                    .map(
-                                      (imgUrl) => CustomContainer(
-                                        image: NetworkImage(imgUrl),
-                                      ),
-                                    )
-                                    .toList(),
-                                options: CarouselOptions(
-                                  height: 363,
-                                  viewportFraction: 0.8,
-                                  padEnds: true,
-                                  enableInfiniteScroll: gallery.length > 1,
-                                  enlargeCenterPage: true,
-                                  enlargeFactor: 0.22,
-                                  onPageChanged: (index, reason) {
-                                    // Deferred, the carousel reports a page
-                                    // change while it is being laid out
-                                    WidgetsBinding.instance
-                                        .addPostFrameCallback((_) {
-                                          if (!providerController.isClosed) {
-                                            providerController
-                                                    .currentGalleryIndex
-                                                    .value =
-                                                index;
-                                          }
-                                        });
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              AnimatedSmoothIndicator(
-                                activeIndex: providerController
-                                    .currentGalleryIndex
-                                    .value
-                                    .clamp(0, gallery.length - 1),
-                                count: gallery.length,
-                                effect: CustomizableEffect(
-                                  activeDotDecoration: DotDecoration(
-                                    width: 30,
-                                    height: 9,
-                                    color: Color(0xFFFF9F54),
-                                    borderRadius: BorderRadius.circular(11),
-                                  ),
-                                  dotDecoration: DotDecoration(
-                                    width: 11,
-                                    height: 10,
-                                    color: Color(0XFFE1EAFB),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  spacing: 4,
-                                ),
-                                onDotClicked: (index) {
-                                  _controller.animateToPage(index);
-                                },
-                              ),
-                            ],
-                          );
-                        }),
+                        _gallerySection(provider),
                       ],
 
                       if (providerController.selectedTab.value == 2) ...[
@@ -446,13 +384,6 @@ class ProviderdetailScreen extends StatelessWidget {
                                 child: Container(
                                   margin: EdgeInsets.symmetric(horizontal: 3.5),
                                   decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: offer.imageUrl.isNotEmpty
-                                          ? NetworkImage(offer.imageUrl)
-                                          : AssetImage(AppImage.far)
-                                                as ImageProvider,
-                                      fit: BoxFit.cover,
-                                    ),
                                     color: Color(0XFFFFFFFF),
                                     borderRadius: BorderRadius.circular(4),
                                     boxShadow: [
@@ -466,43 +397,64 @@ class ProviderdetailScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  child: Container(
-                                    height: 64,
-                                    margin: EdgeInsets.only(top: 137),
-                                    decoration: BoxDecoration(
-                                      borderRadius: const BorderRadius.only(
-                                        topRight: Radius.circular(16),
-                                        topLeft: Radius.circular(16),
-                                      ),
-                                      color: Color(0xFF000000).withOpacity(0.7),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Stack(
+                                      fit: StackFit.expand,
                                       children: [
-                                        SizedBox(width: 10),
-                                        Container(
-                                          height: 44.377777099609375,
-                                          width: 49.154361724853516,
-                                          decoration: BoxDecoration(
-                                            image: DecorationImage(
-                                              fit: BoxFit.fill,
-                                              image: AssetImage(
-                                                'assets/images/Group 1000005007.png',
-                                              ),
-                                            ),
-                                          ),
+                                        AppNetworkImage(
+                                          imageUrl: offer.imageUrl,
                                         ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 4,
+                                        Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: Container(
+                                            height: 64,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  const BorderRadius.only(
+                                                    topRight: Radius.circular(
+                                                      16,
+                                                    ),
+                                                    topLeft: Radius.circular(
+                                                      16,
+                                                    ),
+                                                  ),
+                                              color: Color(
+                                                0xFF000000,
+                                              ).withOpacity(0.7),
                                             ),
-                                            child: AppTextStyle.lato4(
-                                              offer.title,
-                                              // '${offer.title}\n${offer.shopName}',
-                                              Color(0XFFE6E8EE),
-                                              12,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                SizedBox(width: 10),
+                                                Container(
+                                                  height: 44.377777099609375,
+                                                  width: 49.154361724853516,
+                                                  decoration: BoxDecoration(
+                                                    image: DecorationImage(
+                                                      fit: BoxFit.fill,
+                                                      image: AssetImage(
+                                                        'assets/images/Group 1000005007.png',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal: 4,
+                                                        ),
+                                                    child: AppTextStyle.lato4(
+                                                      offer.title,
+                                                      // '${offer.title}\n${offer.shopName}',
+                                                      Color(0XFFE6E8EE),
+                                                      12,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ),
@@ -524,6 +476,79 @@ class ProviderdetailScreen extends StatelessWidget {
           ],
         );
       }),
+    );
+  }
+
+  Widget _gallerySection(ProviderModel provider) {
+    final gallery = provider.gallery
+        .map((url) => url.trim())
+        .where(_isGalleryImage)
+        .toList();
+    if (gallery.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: Center(
+          child: AppTextStyle.lato4(
+            'No Images Found'.tr(),
+            AppColor.gray,
+            16,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        CarouselSlider(
+          carouselController: _controller,
+          items: gallery
+              .map((imgUrl) => CustomContainer(imageUrl: imgUrl))
+              .toList(),
+          options: CarouselOptions(
+            height: 363,
+            viewportFraction: 0.8,
+            padEnds: true,
+            enableInfiniteScroll: gallery.length > 1,
+            enlargeCenterPage: gallery.length > 1,
+            enlargeFactor: 0.22,
+            onPageChanged: (index, reason) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!providerController.isClosed) {
+                  providerController.currentGalleryIndex.value = index;
+                }
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: 16),
+        Obx(
+          () => AnimatedSmoothIndicator(
+            activeIndex: providerController.currentGalleryIndex.value.clamp(
+              0,
+              gallery.length - 1,
+            ),
+            count: gallery.length,
+            effect: CustomizableEffect(
+              activeDotDecoration: DotDecoration(
+                width: 30,
+                height: 9,
+                color: Color(0xFFFF9F54),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              dotDecoration: DotDecoration(
+                width: 11,
+                height: 10,
+                color: Color(0XFFE1EAFB),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              spacing: 4,
+            ),
+            onDotClicked: (index) {
+              _controller.animateToPage(index);
+            },
+          ),
+        ),
+      ],
     );
   }
 }

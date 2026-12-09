@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import '../../../../common/widgets/app_network_image.dart';
+import '../../../../core/const/app_color.dart';
 
 class CustomContainer extends StatelessWidget {
-  const CustomContainer({super.key, required this.image});
-  final ImageProvider<Object> image;
+  const CustomContainer({super.key, required this.imageUrl});
+  final String imageUrl;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -20,7 +22,12 @@ class CustomContainer extends StatelessWidget {
         ],
         borderRadius: BorderRadius.circular(14),
         border: Border.all(width: 3, color: AppColor.green_500),
-        image: DecorationImage(image: image, fit: BoxFit.cover),
+      ),
+      child: AppNetworkImage(
+        imageUrl: imageUrl,
+        width: 306,
+        height: 363,
+        borderRadius: BorderRadius.circular(11),
       ),
     );
   }

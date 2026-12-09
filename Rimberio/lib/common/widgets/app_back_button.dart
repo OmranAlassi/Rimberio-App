@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:service_provider/core/const/app_icon.dart';
+
+import '../../core/const/app_icon.dart';
 
 /// Back arrow that mirrors itself in Arabic, so it always points backwards.
 class AppBackButton extends StatelessWidget {

@@ -1,12 +1,13 @@
 import 'package:get/get.dart';
-import 'package:service_provider/features/auth/business_logic_layer/otp_controller.dart';
-import 'package:service_provider/features/auth/business_logic_layer/serviceproviders_controller.dart';
-import 'package:service_provider/features/category/business_logic_layer/category_controller.dart';
-import 'package:service_provider/features/governmententities/business_logic_layer/governmententities_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/offer/business_logic_layer/offers_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
-import 'package:service_provider/features/splash/business_logic_layer/splash_controller.dart';
+
+import '../../features/auth/business_logic_layer/otp_controller.dart';
+import '../../features/auth/business_logic_layer/serviceproviders_controller.dart';
+import '../../features/category/business_logic_layer/category_controller.dart';
+import '../../features/governmententities/business_logic_layer/governmententities_controller.dart';
+import '../../features/home/business_logic_layer/home_controller.dart';
+import '../../features/offer/business_logic_layer/offers_controller.dart';
+import '../../features/serviceproviders/business_logic_layer/providers_controller.dart';
+import '../../features/splash/business_logic_layer/splash_controller.dart';
 
 void resetSessionControllers() {
   _delete<HomeController>();

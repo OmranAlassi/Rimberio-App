@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:service_provider/core/const/app_icon.dart';
+
+import '../../core/const/app_icon.dart';
+import 'app_network_image.dart';
 
 class AppContainer2 extends StatelessWidget {
   const AppContainer2({
     super.key,
-    required this.image,
+    this.image,
+    this.imageUrl,
     required this.widget,
     required this.widget2,
     required this.widget3,
     required this.child,
   });
-  final ImageProvider<Object> image;
+  final ImageProvider<Object>? image;
+  final String? imageUrl;
   final Widget widget;
   final Widget widget2;
   final Widget widget3;
@@ -49,8 +53,18 @@ class AppContainer2 extends StatelessWidget {
                     ),
                   ],
                   borderRadius: BorderRadius.circular(9),
-                  image: DecorationImage(fit: BoxFit.cover, image: image),
+                  image: imageUrl == null && image != null
+                      ? DecorationImage(fit: BoxFit.cover, image: image!)
+                      : null,
                 ),
+                child: imageUrl != null
+                    ? AppNetworkImage(
+                        imageUrl: imageUrl!,
+                        width: 107,
+                        height: 97,
+                        borderRadius: BorderRadius.circular(9),
+                      )
+                    : null,
               ),
               //===============================
               Column(

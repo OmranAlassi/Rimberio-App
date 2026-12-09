@@ -2,10 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:service_provider/core/network/api_client.dart';
-import 'package:service_provider/features/Settings/data_layer/models/policy_model.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../models/policy_model.dart';
 
 class SettingsService {
   final Dio _dio = ApiClient.instance;

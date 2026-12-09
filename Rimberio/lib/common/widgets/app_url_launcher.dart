@@ -1,6 +1,7 @@
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/error/app_exception.dart';
+import '../../core/error/app_feedback.dart';
 
 class AppUrlLauncher {
   static Future<void> launchStaticUrl(String value, String type) async {

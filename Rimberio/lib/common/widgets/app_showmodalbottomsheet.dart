@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_dropdownbuttonfiled.dart';
-import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/serviceproviders/business_logic_layer/providers_controller.dart';
+
+import '../../core/const/app_color.dart';
+import '../../core/const/app_icon.dart';
+import '../../core/const/app_text_style.dart';
+import '../../features/auth/business_logic_layer/auth_controller.dart';
+import '../../features/home/business_logic_layer/home_controller.dart';
+import '../../features/serviceproviders/business_logic_layer/providers_controller.dart';
+import 'app_dropdownbuttonfiled.dart';
+import 'app_elevatedbutton.dart';
 
 class AppShowmodalbottomsheet extends StatelessWidget {
   AppShowmodalbottomsheet({
@@ -119,7 +120,8 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       Obx(
                         () => AppDropdownbuttonfiled(
                           onTap: () {},
-                          initialValue: providerController.draftStateId.value > 0
+                          initialValue:
+                              providerController.draftStateId.value > 0
                               ? providerController.draftStateId.value.toString()
                               : null,
                           items: authController.states.map((item) {
@@ -149,7 +151,9 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                           width: MediaQuery.of(context).size.width * 0.44,
                           onChanged: (value) {
                             if (value != null) {
-                              providerController.setDraftState(int.parse(value));
+                              providerController.setDraftState(
+                                int.parse(value),
+                              );
                             }
                           },
                         ),
@@ -220,9 +224,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   Row(
-                    children: [
-                      AppTextStyle.lato2('Tags'.tr(), Colors.black),
-                    ],
+                    children: [AppTextStyle.lato2('Tags'.tr(), Colors.black)],
                   ),
                   Obx(() {
                     final tags = homeController.tags.toList();
@@ -234,7 +236,7 @@ class AppShowmodalbottomsheet extends StatelessWidget {
                       items: tags.map((item) {
                         return DropdownMenuItem<String>(
                           value: item.name.toString(),
-                          child: Text(item.name.toString(), style: _itemStyle),
+                          child: Text(item.name.toString().tr(), style: _itemStyle),
                         );
                       }).toList(),
                       icon: Padding(

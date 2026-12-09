@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:service_provider/core/network/api_client.dart';
-import 'package:service_provider/features/offer/data_layer/models/offers_model.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../models/offers_model.dart';
 
 class OffersService {
   final Dio _dio = ApiClient.instance;

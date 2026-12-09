@@ -5,26 +5,27 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:service_provider/common/widgets/app_container3.dart';
-import 'package:service_provider/common/widgets/app_elevatedbutton.dart';
-import 'package:service_provider/common/widgets/app_logout_dialog.dart';
-import 'package:service_provider/common/widgets/app_elevatedbutton2.dart';
-import 'package:service_provider/common/widgets/app_expandable_text.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_url_launcher.dart';
-import 'package:service_provider/common/widgets/app_user_avatar.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/Settings/presentation_layer/widgets/custom_row.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
-import 'package:service_provider/features/Settings/presentation_layer/widgets/custom_showbottomsheet.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_container3.dart';
+import '../../../../common/widgets/app_elevatedbutton.dart';
+import '../../../../common/widgets/app_elevatedbutton2.dart';
+import '../../../../common/widgets/app_expandable_text.dart';
+import '../../../../common/widgets/app_logout_dialog.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_url_launcher.dart';
+import '../../../../common/widgets/app_user_avatar.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../../core/routing/routing_manager.dart';
+import '../../../auth/business_logic_layer/auth_controller.dart';
+import '../../../home/business_logic_layer/home_controller.dart';
+import '../../business_logic_layer/settings_controller.dart';
+import '../widgets/custom_row.dart';
+import '../widgets/custom_showbottomsheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});
@@ -349,22 +350,10 @@ class SettingsScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 460),
               child: Obx(() {
                 return Container(
-                  key: ValueKey(
-                    settingsController.imageFile.value?.path ??
-                        authController.avatarUrl,
-                  ),
                   height: 122,
                   width: 122,
                   decoration: BoxDecoration(
-                    color: Colors.white,
                     shape: BoxShape.circle,
-                    image: DecorationImage(
-                      image: appUserAvatarImage(
-                        localFile: settingsController.imageFile.value,
-                        imageUrl: authController.avatarUrl,
-                      ),
-                      fit: BoxFit.cover,
-                    ),
                     boxShadow: [
                       BoxShadow(
                         blurRadius: 7,
@@ -373,6 +362,15 @@ class SettingsScreen extends StatelessWidget {
                         color: const Color(0xFF000000).withOpacity(0.25),
                       ),
                     ],
+                  ),
+                  child: AppCachedUserAvatar(
+                    key: ValueKey(
+                      settingsController.imageFile.value?.path ??
+                          authController.avatarUrl,
+                    ),
+                    size: 122,
+                    localFile: settingsController.imageFile.value,
+                    imageUrl: authController.avatarUrl,
                   ),
                 );
               }),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/core/animation/app_motion.dart';
+
+import '../../core/animation/app_motion.dart';
 
 class AppAppear extends StatelessWidget {
   const AppAppear({

@@ -1,10 +1,11 @@
 // ignore_for_file: non_constant_identifier_names
 
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/features/home/data_layer/models/slider_model.dart';
-import 'package:service_provider/features/home/data_layer/models/tags_model.dart';
-import 'package:service_provider/features/home/data_layer/services/home_service.dart';
+
+import '../../../core/error/app_feedback.dart';
+import '../data_layer/models/slider_model.dart';
+import '../data_layer/models/tags_model.dart';
+import '../data_layer/services/home_service.dart';
 
 class HomeController extends GetxController {
   final HomeService home_service = HomeService();

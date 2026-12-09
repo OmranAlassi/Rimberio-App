@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/search/search_debouncer.dart';
-import 'package:service_provider/features/governmententities/data_layer/models/government_entity_model.dart';
-import 'package:service_provider/features/governmententities/data_layer/services/governmententities_service.dart';
+
+import '../../../core/const/app_icon.dart';
+import '../../../core/error/app_feedback.dart';
+import '../../../core/search/search_debouncer.dart';
+import '../data_layer/models/government_entity_model.dart';
+import '../data_layer/services/governmententities_service.dart';
 
 class GovernmententitiesController extends GetxController {
   var govEntities = <GovernmentEntityModel>[].obs;

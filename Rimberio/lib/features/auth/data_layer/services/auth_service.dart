@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/network/api_client.dart';
-import 'package:service_provider/features/auth/data_layer/models/city_model.dart';
-import 'package:service_provider/features/auth/data_layer/models/state_model.dart';
-import 'package:service_provider/features/auth/data_layer/models/user_model.dart';
+
+import '../../../../core/error/app_exception.dart';
+import '../../../../core/network/api_client.dart';
+import '../models/city_model.dart';
+import '../models/state_model.dart';
+import '../models/user_model.dart';
 
 class AuthService {
   final Dio _dio = ApiClient.instance;

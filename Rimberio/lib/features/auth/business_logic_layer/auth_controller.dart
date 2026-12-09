@@ -1,22 +1,24 @@
 import 'dart:async';
 import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:easy_localization/easy_localization.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:service_provider/common/widgets/app_user_avatar.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/core/session/session_reset.dart';
-import 'package:service_provider/features/auth/data_layer/models/city_model.dart';
-import 'package:service_provider/features/auth/data_layer/models/state_model.dart';
-import 'package:service_provider/features/auth/data_layer/models/user_model.dart';
-import 'package:service_provider/features/auth/data_layer/pending_provider_request.dart';
-import 'package:service_provider/features/auth/data_layer/saved_login.dart';
-import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
-import 'package:service_provider/features/Settings/business_logic_layer/settings_controller.dart';
+
+import '../../../common/widgets/app_user_avatar.dart';
+import '../../../core/error/app_exception.dart';
+import '../../../core/error/app_feedback.dart';
+import '../../../core/routing/routing_manager.dart';
+import '../../../core/session/session_reset.dart';
+import '../../Settings/business_logic_layer/settings_controller.dart';
+import '../data_layer/models/city_model.dart';
+import '../data_layer/models/state_model.dart';
+import '../data_layer/models/user_model.dart';
+import '../data_layer/pending_provider_request.dart';
+import '../data_layer/saved_login.dart';
+import '../data_layer/services/auth_service.dart';
 
 class AuthController extends GetxController {
   RxList<StateModel> states = <StateModel>[].obs;

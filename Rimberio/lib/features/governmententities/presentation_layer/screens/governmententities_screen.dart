@@ -2,19 +2,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/common/widgets/app_container3.dart';
-import 'package:service_provider/common/widgets/app_positioned.dart';
-import 'package:service_provider/common/widgets/app_searchfiled.dart';
-import 'package:service_provider/common/widgets/app_shimmer.dart';
-import 'package:service_provider/common/widgets/app_url_launcher.dart';
-import 'package:service_provider/core/const/app_color.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/core/const/app_image.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/governmententities/business_logic_layer/governmententities_controller.dart';
-import 'package:service_provider/features/home/business_logic_layer/home_controller.dart';
-import 'package:service_provider/common/widgets/app_back_button.dart';
+
+import '../../../../common/widgets/app_back_button.dart';
+import '../../../../common/widgets/app_container3.dart';
+import '../../../../common/widgets/app_positioned.dart';
+import '../../../../common/widgets/app_searchfiled.dart';
+import '../../../../common/widgets/app_shimmer.dart';
+import '../../../../common/widgets/app_url_launcher.dart';
+import '../../../../core/const/app_color.dart';
+import '../../../../core/const/app_icon.dart';
+import '../../../../core/const/app_image.dart';
+import '../../../../core/const/app_text_style.dart';
+import '../../../../core/routing/routing_manager.dart';
+import '../../../home/business_logic_layer/home_controller.dart';
+import '../../business_logic_layer/governmententities_controller.dart';
 
 class GovernmententitiesScreen extends StatelessWidget {
   GovernmententitiesScreen({super.key});

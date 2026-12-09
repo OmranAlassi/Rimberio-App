@@ -1,10 +1,12 @@
-import 'package:service_provider/core/network/json_list.dart';
+import '../../../../core/network/json_list.dart';
 
 class TagsModel {
   final String name;
   TagsModel({required this.name});
   factory TagsModel.fromJson(Map<String, dynamic> json) {
-    return TagsModel(name: json['name']);
+    final raw = json['name']?.toString().trim() ?? '';
+    final name = raw.toLowerCase() == 'motor' ? 'mortar' : raw;
+    return TagsModel(name: name);
   }
 
   static List<TagsModel> fromJsonList(dynamic json) {

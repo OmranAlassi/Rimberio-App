@@ -1,13 +1,16 @@
 import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/core/animation/app_motion.dart';
-import 'package:service_provider/core/animation/app_page_transition.dart';
-import 'package:service_provider/core/error/app_error_hooks.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
+
+import 'core/animation/app_motion.dart';
+import 'core/animation/app_page_transition.dart';
+import 'core/error/app_error_hooks.dart';
+import 'core/routing/routing_manager.dart';
 
 void main() {
   runZonedGuarded(() async {

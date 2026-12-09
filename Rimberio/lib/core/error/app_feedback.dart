@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_exception.dart';
+
+import 'app_exception.dart';
 
 class AppFeedback {
   static String? _lastMessage;

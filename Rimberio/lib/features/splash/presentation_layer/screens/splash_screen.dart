@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/utils.dart';
-import 'package:service_provider/core/const/app_icon.dart';
-import 'package:service_provider/features/splash/business_logic_layer/splash_controller.dart';
+
+import '../../../../core/const/app_icon.dart';
+import '../../business_logic_layer/splash_controller.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

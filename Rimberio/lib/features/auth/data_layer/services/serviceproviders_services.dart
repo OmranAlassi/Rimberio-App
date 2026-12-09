@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/core/network/api_client.dart';
+
+import '../../../../core/network/api_client.dart';
 
 class ServiceprovidersServices {
   final Dio _dio = ApiClient.instance;

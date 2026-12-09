@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:get/get.dart' hide Trans;
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/auth/business_logic_layer/auth_controller.dart';
-import 'package:service_provider/features/auth/data_layer/pending_provider_request.dart';
-import 'package:service_provider/features/auth/data_layer/saved_login.dart';
-import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
+
+import '../../../core/error/app_feedback.dart';
+import '../../../core/routing/routing_manager.dart';
+import '../data_layer/pending_provider_request.dart';
+import '../data_layer/saved_login.dart';
+import '../data_layer/services/auth_service.dart';
+import 'auth_controller.dart';
 
 class OtpController extends GetxController {
   RxInt seconds = 60.obs;

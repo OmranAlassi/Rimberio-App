@@ -2,8 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/network/api_config.dart';
+
+import '../error/app_exception.dart';
+import 'api_config.dart';
 
 class ApiClient {
   ApiClient._() {

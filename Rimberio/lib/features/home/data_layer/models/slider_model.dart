@@ -1,4 +1,4 @@
-import 'package:service_provider/core/network/json_list.dart';
+import '../../../../core/network/json_list.dart';
 
 class SliderModel {
   final int id;

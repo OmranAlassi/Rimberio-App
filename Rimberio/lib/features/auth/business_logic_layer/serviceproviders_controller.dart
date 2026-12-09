@@ -3,12 +3,13 @@ import 'dart:io';
 import 'package:get/get.dart' hide Trans;
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'package:service_provider/features/auth/data_layer/pending_provider_request.dart';
-import 'package:service_provider/features/auth/data_layer/services/auth_service.dart';
-import 'package:service_provider/features/auth/data_layer/services/serviceproviders_services.dart';
+
+import '../../../core/error/app_exception.dart';
+import '../../../core/error/app_feedback.dart';
+import '../../../core/routing/routing_manager.dart';
+import '../data_layer/pending_provider_request.dart';
+import '../data_layer/services/auth_service.dart';
+import '../data_layer/services/serviceproviders_services.dart';
 
 class ServiceprovidersController extends GetxController {
   final ServiceprovidersServices _serviceprovidersServices =

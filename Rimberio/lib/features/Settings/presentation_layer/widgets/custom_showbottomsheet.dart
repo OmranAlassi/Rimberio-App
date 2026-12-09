@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
+
+import '../../../../core/const/app_text_style.dart';
 
 class CustomShowbottomsheet extends StatelessWidget {
   const CustomShowbottomsheet({

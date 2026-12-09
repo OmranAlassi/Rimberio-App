@@ -1,5 +1,6 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/common/widgets/app_user_avatar.dart';
+
+import '../../../common/widgets/app_user_avatar.dart';
 
 const String kLastPhoneKey = 'last_phone';
 const String kPasswordByPhoneKey = 'password_by_phone';

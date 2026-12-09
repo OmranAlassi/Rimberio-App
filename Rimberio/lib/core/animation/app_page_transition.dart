@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:service_provider/core/animation/app_motion.dart';
+
+import 'app_motion.dart';
 
 class AppFadeSlideTransition extends CustomTransition {
   @override

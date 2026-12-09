@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/common/widgets/app_press_scale.dart';
-import 'package:service_provider/core/const/app_text_style.dart';
+
+import '../../core/const/app_text_style.dart';
+import 'app_press_scale.dart';
 
 // ignore: must_be_immutable
 class AppElevatedbutton extends StatelessWidget {

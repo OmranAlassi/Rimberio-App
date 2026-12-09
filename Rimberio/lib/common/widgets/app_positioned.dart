@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:service_provider/common/widgets/app_appear.dart';
-import 'package:service_provider/core/const/app_color.dart';
+
+import '../../core/const/app_color.dart';
+import 'app_appear.dart';
 
 class AppPositioned extends StatelessWidget {
   const AppPositioned({

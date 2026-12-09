@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:service_provider/core/error/app_exception.dart';
-import 'package:service_provider/core/error/app_feedback.dart';
+
+import 'app_exception.dart';
+import 'app_feedback.dart';
 
 void installAppErrorHooks() {
   FlutterError.onError = (details) {

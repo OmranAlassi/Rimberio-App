@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:service_provider/core/routing/routing_manager.dart';
-import 'dart:async';
+
+import '../../../core/routing/routing_manager.dart';
 
 class SplashController extends GetxController {
   final box = GetStorage();
